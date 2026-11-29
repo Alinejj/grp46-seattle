@@ -52,25 +52,28 @@ python -c "from dotenv import load_dotenv; import os; load_dotenv(); print('groq
 
 ```
 common/
-  llm.py          LLM client: Groq / Gemini / OpenRouter, temperature 0, every reply cached  (Member 3)
-  numcheck.py     checks every number in an LLM answer appears in the data sent             (Member 3)
-  cache.py        cached GET for every other API                                            (Member 2, todo)
-  geo.py          ray-casting point-in-polygon + haversine                                  (Member 2, todo)
+  llm.py          LLM client: Groq / Gemini / OpenRouter, temperature 0, every reply cached  (Member 3, done)
+  numcheck.py     checks every number in an LLM answer appears in the data sent             (Member 3, done)
+  cache.py        cached GET for every other API: throttle, retry, stale fallback            (Member 2, done)
+  geo.py          ray-casting point-in-polygon + haversine                                  (Member 2, done)
 tasks/
-  t1_*.py, t2_outlook.py        Spark pipeline + monthly outlook                            (Member 1, todo)
-  t3_llm_vs_data.py             LLM claims vs real data                                     (Member 3, done*)
-  t4_hotels.py, t6_best_months.py                                                           (Member 2, todo)
-  t5_assistant.py               the chat assistant's brain                                  (Member 3, done*)
+  t1_ingest.py, t1_spark.py     incident download + Spark cleaning and monthly aggregation  (Member 1, done)
+  t2_outlook.py                 monthly neighbourhood outlook                               (Member 1, done)
+  t3_llm_vs_data.py             LLM claims vs real data                                     (Member 3, done)
+  t4_hotels.py                  hotel search, nearby, SerpApi fallback                      (Member 2, done)
+  t5_assistant.py               the chat assistant's brain                                  (Member 3, done)
+  t6_best_months.py             best month to visit                                         (Member 2, done)
   t8_places.py                  attractions + best neighbourhoods                           (Member 4, todo)
-  stubs.py                      FAKE placeholder data until the real task functions exist
+  stubs.py                      FAKE placeholder data, now only used for Task 8. Delete once t8_places.py is in
 tests/
-  t7_test_set.json, t7_evaluate.py   Task 7 evaluation                                      (Member 3, done*)
+  t7_test_set.json, t7_evaluate.py   Task 7 evaluation                                      (Member 3, done)
+  test_cache.py, test_geo.py, test_t4.py                                                    (Member 2)
+scripts/compare_names.py        MCPP vs incident neighbourhood name check                   (Member 2)
 app.py                          Streamlit web app                                           (Member 4, todo)
 cache/     every API response with its retrieval time (goes in the final ZIP)
 outputs/   every t*_ output file the spec names
-data/      city_temperature.csv (data/raw/ is gitignored)
+data/      city_temperature.csv, geo/mcpp.geojson (data/raw/ is gitignored)
 ```
-\* done on stand-in or stub data; re-run once the real Task 1/2/4/6/8 functions land.
 
 ## Function contracts: please match these names exactly
 
@@ -78,20 +81,26 @@ The assistant (`tasks/t5_assistant.py`) imports these. Until a function exists, 
 `tasks/stubs.py`, and its answers say **STUB DATA** in the sources. Column names inside the DataFrames
 are up to you, because the LLM reads whatever comes back. Look at `tasks/stubs.py` for example shapes.
 
-| Member | File | Function | Returns |
-|---|---|---|---|
-| 1 | `tasks/t2_outlook.py` | `outlook(month)` | DataFrame: top 5 by incidents, top 5 by seasonal rise, bottom 5, with persons/property split |
-| 2 | `tasks/t4_hotels.py` | `search(check_in, nights, guests, max_price, live=True)` | `(DataFrame, meta)`, where meta = `{"source": "live" or "cached", "retrieved_at": "...", "age_hours": float}` |
-| 2 | `tasks/t4_hotels.py` | `nearby_by_name(hotel_name, check_in, nights, guests, km=2)` | `(DataFrame, meta)`: hotels within km, cheapest first. Finds the hotel by name (users type names, not keys) |
-| 2 | `tasks/t6_best_months.py` | `best_months()` | DataFrame, 12 rows |
-| 4 | `tasks/t8_places.py` | `places(month, budget)` | `(top10_attractions DataFrame, top5_neighbourhoods DataFrame)`; budget may be `None` |
+| Member | File | Function | Returns | Status |
+|---|---|---|---|---|
+| 1 | `tasks/t2_outlook.py` | `outlook(month)` | DataFrame: top 5 by incidents, top 5 by seasonal rise, bottom 5, with persons/property split | in, working |
+| 2 | `tasks/t4_hotels.py` | `search(check_in, nights, guests, max_price, live=True)` | `(DataFrame, meta)`, where meta has `source` (live / cached / serpapi), `retrieved_at`, `age_hours`, and `warning` when Xotelo is down | in, working |
+| 2 | `tasks/t4_hotels.py` | `nearby_by_name(hotel_name, check_in, nights, guests, km=2)` | `(DataFrame, meta)`: hotels within km, cheapest first. Finds the hotel by name, and raises `ValueError` with the closest names if it can't | in, working |
+| 2 | `tasks/t6_best_months.py` | `best_months()` | DataFrame, 12 rows | in, working |
+| 4 | `tasks/t8_places.py` | `places(month, budget)` | `(top10_attractions DataFrame, top5_neighbourhoods DataFrame)`; budget may be `None` | **still on stub** |
+
+How the assistant uses what comes back:
+- `meta["warning"]` is always shown to the user above the answer, so a Xotelo outage is never hidden.
+- A `ValueError` message is shown to the user as is, so make it readable, e.g. "couldn't find a hotel called X. Closest: ...".
+- An empty table gets a plain "no results" reply, with no LLM call.
+- Set `df.attrs["..._from_stub"] = True` (or `meta["top5_from_stub"]`) if your function falls back to fake data, and the answer gets the STUB label.
 
 Don't run heavy work (Spark, downloads) at import time. Put it under `if __name__ == "__main__":`
 or inside functions, or the assistant will trigger it on every import.
 
 Member 1's Task 1 output: `outputs/neighbourhood_month.parquet` with columns
 `neighbourhood, year, month, total, persons, property, other, top3_offences`.
-Task 3 reads it, so please keep those names.
+Tasks 3 and 6 read it, so please keep those names. Reading it needs `pip install pyarrow`.
 
 ## Using the shared LLM code
 
@@ -108,12 +117,13 @@ passed, bad_numbers = check(text, rows_you_sent)                          # Task
   If the prompt itself mentions a number (like "top 5"), add it: `check(text, rows, extra_allowed=[5])`.
 - Ask the LLM to write numbers as digits, never as words. Spelled-out numbers aren't checked.
 
-## Seattle data notes (checked Nov 24)
+## Seattle data notes
 
 - Incidents: `data.seattle.gov/resource/tazs-3rd5.json`. The date field is `offense_date`, the neighbourhood
   field is `neighborhood`, and `nibrs_crime_against_category` gives PERSON / PROPERTY / SOCIETY directly.
 - 2022–2024 has **58 real neighbourhoods** plus junk values to drop: `-`, `UNKNOWN`, `OOJ` (and `FK ERROR` in older years).
-- The neighbourhood names must match the SPD MCPP GeoJSON names, or T4/T8 break. Members 1 and 2: compare early.
+- All 58 incident neighbourhood names match the SPD MCPP GeoJSON names exactly, so no mapping is needed
+  (checked by Member 2, see `outputs/name_comparison.txt`).
 - `city_temperature.csv`: Seattle has 1,827 daily rows for 2020–2024, with no -99 placeholders.
 
 ## How to run what exists
@@ -122,11 +132,44 @@ passed, bad_numbers = check(text, rows_you_sent)                          # Task
 python -m common.llm                              # smoke test: Groq, cache, Gemini, JSON
 python -m common.numcheck                         # number-check self-test
 python -m tasks.t3_llm_vs_data                    # Task 3 part A: ask both models without data
-python -m tasks.t3_llm_vs_data compare --standin  # Task 3 part B on stand-in figures
 python -m tasks.t3_llm_vs_data compare            # Task 3 part B on the real Task 1 table (needs pyarrow)
 python -m tasks.t5_assistant                      # chat with the assistant in the terminal
-python -m tests.t7_evaluate                       # Task 7 evaluation (add --fresh for real timings)
+python -m tests.t7_evaluate                       # Task 7 evaluation (add --fresh to force new LLM calls)
 ```
+
+## How long things take (measured Nov 29 on a laptop)
+
+| What | Time | Why |
+|---|---|---|
+| A normal assistant answer (incidents, best month, decline) | a few seconds | one or two LLM calls, or none if cached |
+| Hotel search for dates nobody has searched yet | **3–4 minutes** | fetches about 80 hotels from Xotelo, one per second |
+| Hotel search for the same dates again | about 3 minutes if some hotels came back with no price, a few seconds if all were priced | hotels with no price are fetched again on every search |
+| Task 3 `compare` (with-data run) | 30–60 seconds | two LLM calls with all 58 neighbourhoods |
+| Task 7 evaluation, first run on new hotel dates | about 30 minutes | five hotel cases, each fetching new dates |
+| Task 7 evaluation, rerun from cache | under a minute | everything comes from cache |
+
+Tips:
+- During a long hotel fetch the terminal prints nothing. That's normal. Lines like `[t4] no rates for ...` mean Xotelo is failing for those hotels.
+- If Ctrl+C doesn't stop it, use the trash icon on the VS Code terminal panel.
+- **For the demo,** run every hotel search you plan to show beforehand, so the answers come from cache.
+
+## Member 3 results (real data, Nov 29)
+
+**Task 3** (`outputs/t3_metrics.txt`):
+
+| Mode | Model | Rank correlation (rating) | Real top 5 found | Median % error |
+|---|---|---|---|---|
+| no data | Groq gpt-oss-120b | 0.387 | 2/5 | 83.3% |
+| no data | Gemini 3.5 Flash | 0.808 | 3/5 | 107.3% |
+| with data | Groq gpt-oss-120b | 0.939 | 5/5 | 0.6% |
+| with data | Gemini 3.5 Flash | 0.979 | 5/5 | 0.4% |
+
+From memory, the LLMs get the rough order of busy areas partly right, but not the numbers. With the data
+in the prompt, both are almost exact. That's why the assistant always answers from our data.
+
+**Task 7** (`outputs/t7_evaluation.csv`, 25 requests: 10 from Appendix B, 12 of our own, 3 held out):
+100% of fields correct, every follow-up, decline and answer right, and 13/13 answers passed the number
+check on the first try. The first run (`outputs/t7_evaluation_run1.csv`) had one failure, fixed since.
 
 ## Team rules (from the spec)
 
@@ -134,10 +177,6 @@ python -m tests.t7_evaluate                       # Task 7 evaluation (add --fre
 - No LangChain, LlamaIndex, CrewAI, AutoGen or similar. No paid services or sign-ups that ask for a card.
 - Say "reported incidents", never "dangerous" or "safe". Never use demographic fields.
 - Every number shown to a user comes from our data or an API. Prices show when they were retrieved.
-
-
-
----
 
 ## Member 1 — Tasks 1 and 2: Seattle Incident Analysis
 
