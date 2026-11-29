@@ -134,3 +134,489 @@ python -m tests.t7_evaluate                       # Task 7 evaluation (add --fre
 - No LangChain, LlamaIndex, CrewAI, AutoGen or similar. No paid services or sign-ups that ask for a card.
 - Say "reported incidents", never "dangerous" or "safe". Never use demographic fields.
 - Every number shown to a user comes from our data or an API. Prices show when they were retrieved.
+
+
+
+---
+
+## Member 1 — Tasks 1 and 2: Seattle Incident Analysis
+
+### Task 1A — Incident Data Ingestion
+
+**Implementation:** `tasks/t1_ingest.py`
+
+**Data source:** Seattle Police Department incident records from the Seattle Open Data Socrata API.
+
+API endpoint:
+https://data.seattle.gov/resource/tazs-3rd5.json
+
+**Date range:** January 1, 2022 through December 31, 2024.
+
+The ingestion script:
+1. Requests incident records using the Socrata API.
+2. Filters records using `offense_date` to include only 2022–2024.
+3. Retrieves records in pages of up to 5,000 using `$limit` and `$offset`.
+4. Uses `common.cache.get_json()` to cache API responses and avoid unnecessary repeated downloads.
+5. Saves the downloaded records as Parquet files under `data/raw/`.
+
+**Actual ingestion results:**
+- Records downloaded: 253,651
+- Parquet files created: 51
+- Batch size: 5,000 records
+- Files: `data/raw/incidents_0000.parquet` through `data/raw/incidents_0050.parquet`
+
+**Run from the repository root:**
+
+```powershell
+py -3.11 -m tasks.t1_ingest
+```
+
+The raw Parquet files are excluded from GitHub. The cached API responses are stored in `cache/socrata/`.
+
+### Task 1B — Spark Cleaning and Monthly Aggregation
+
+**Implementation:** `tasks/t1_spark.py`
+
+The script reads the downloaded incident records and applies these cleaning stages:
+
+1. Remove duplicate incident records.
+2. Remove records with missing incident dates.
+3. Remove records with invalid neighbourhood names.
+4. Remove records with missing, zero, or invalid latitude/longitude.
+5. Exclude coordinates outside the mapped Seattle neighbourhood boundaries using `common.geo`.
+6. Exclude `NOT_A_CRIME` records.
+7. Categorize valid incidents and aggregate by neighbourhood, year, and month.
+
+**Incident-category mapping:**
+- `PERSON` → `persons`
+- `PROPERTY` → `property`
+- `SOCIETY`, `ANY`, `-`, and other remaining categories → `other`
+- `NOT_A_CRIME` → excluded
+
+**Actual cleaning results:**
+
+| Cleaning stage | Records remaining | Removed at this stage |
+|---|---:|---:|
+| Original records | 253,651 | — |
+| Remove duplicates | 253,651 | 0 |
+| Remove missing dates | 253,651 | 0 |
+| Remove invalid neighbourhoods | 251,310 | 2,341 |
+| Remove invalid coordinates | 216,974 | 34,336 |
+| Remove locations outside mapped Seattle | 216,743 | 231 |
+| Exclude `NOT_A_CRIME` | 201,572 | 15,171 |
+
+**Final dataset:**
+- 201,572 cleaned incident records
+- 58 neighbourhoods
+- 2,079 neighbourhood-month rows
+- Years covered: 2022, 2023, 2024
+
+**Output:** `outputs/neighbourhood_month.parquet`
+
+**Output columns:**
+- `neighbourhood`
+- `year`
+- `month`
+- `total`
+- `persons`
+- `property`
+- `other`
+- `top3_offences`
+
+The output includes monthly incident totals, category counts, and the top three offences for each neighbourhood-month combination.
+
+**Cleaning summary:** `outputs/t1_summary.txt`
+
+#### Running Task 1 with Docker
+
+Task 1 was successfully executed using the existing `groupproj1-spark-ready` Docker image because the Windows Spark environment encountered a missing Hadoop `winutils.exe` dependency.
+
+Start Docker Desktop and run the following command from the repository root in PowerShell:
+
+```powershell
+docker run --rm -v "${PWD}:/app" -w /app --entrypoint python groupproj1-spark-ready -m tasks.t1_spark
+```
+
+This command assumes:
+- Docker Desktop is running in Linux container mode.
+- The `groupproj1-spark-ready` image is already available locally.
+- The downloaded Parquet files exist in `data/raw/`.
+
+The Docker image was used for local development and is not included in this repository.
+
+#### Verify the final Task 1 dataset
+
+```powershell
+py -3.11 -c "import pandas as pd; df=pd.read_parquet('outputs/neighbourhood_month.parquet'); print('Rows:',len(df)); print('Neighbourhoods:',df['neighbourhood'].nunique()); print('Total incidents:',df['total'].sum()); print('Category total:',df[['persons','property','other']].sum().sum())"
+```
+
+**Verified results:**
+
+```text
+Rows: 2079
+Neighbourhoods: 58
+Total incidents: 201572
+Category total: 201572
+```
+
+The total incident count matches the combined category counts.
+
+### Task 2 — Monthly Neighbourhood Outlook
+
+**Implementation:** `tasks/t2_outlook.py`
+
+**Function:** `outlook(month)`
+
+The function accepts an integer month from 1 through 12 and returns a pandas DataFrame containing exactly 15 rows.
+
+It uses the completed Task 1 Parquet dataset to create three lists:
+
+1. **`most`** — five neighbourhoods with the highest average reported incidents for the selected month.
+2. **`largest_rise`** — five neighbourhoods with the highest seasonal incident ratios for the selected month.
+3. **`fewest`** — five neighbourhoods with the lowest average reported incidents for the selected month.
+
+The lists are calculated using the 2022–2024 data.
+
+**Calculation methods:**
+
+- `avg_incidents`: Mean monthly incident count for the selected calendar month across 2022, 2023, and 2024.
+- `share_pct`: Neighbourhood's selected-month average divided by the sum of all neighbourhood selected-month averages, multiplied by 100.
+- `seasonal_ratio`: Neighbourhood's selected-month average divided by its average across all months and years.
+- `persons`: Average number of person-category incidents for the selected month across the three years.
+- `property`: Average number of property-category incidents for the selected month across the three years.
+
+Missing neighbourhood-month combinations are treated as zero incidents when calculating the averages.
+
+**Output columns:**
+
+```text
+list, neighbourhood, avg_incidents, share_pct,
+seasonal_ratio, persons, property
+```
+
+A neighbourhood may appear in multiple lists because each list measures a different characteristic.
+
+#### Run the outlook function for any month
+
+Run from the repository root:
+
+```powershell
+py -3.11 -c "from tasks.t2_outlook import outlook; print(outlook(4).to_string(index=False))"
+```
+
+Replace `4` with any integer from `1` to `12`.
+
+The function raises a `ValueError` for months outside this range.
+
+#### LLM-generated summaries and numerical verification
+
+Task 2 uses the existing shared modules:
+
+- `common.llm.chat()` for AI-written incident outlook summaries.
+- `common.numcheck.check()` to reject summaries containing unsupported numerical values.
+
+The LLM receives the calculated 15-row outlook table and instructions to use only the supplied data. Numerical values must be copied without rounding.
+
+If numerical verification fails, the unsupported summary is omitted rather than published.
+
+All LLM API responses are cached under `cache/llm/`.
+
+The Groq API key is loaded using `GROQ_API_KEY` from the local `.env` file. The `.env` file must not be committed to GitHub.
+
+#### Generate the required July and December outputs
+
+Run from the repository root:
+
+```powershell
+py -3.11 -m tasks.t2_outlook
+```
+
+This executes:
+
+```python
+save_outlook(7, "july")
+save_outlook(12, "december")
+```
+
+**Generated files:**
+
+| File | Contents |
+|---|---|
+| `outputs/t2_july.csv` | July neighbourhood rankings and statistics |
+| `outputs/t2_july.md` | July AI-written summary and rankings table |
+| `outputs/t2_december.csv` | December neighbourhood rankings and statistics |
+| `outputs/t2_december.md` | December AI-written summary and rankings table |
+
+Both months were successfully generated with:
+
+```text
+Numerical verification: True
+```
+
+#### Task 2 testing
+
+The function was tested for July, December, and April.
+
+Each test returned:
+- Exactly 15 rows
+- Five `most` neighbourhoods
+- Five `largest_rise` neighbourhoods
+- Five `fewest` neighbourhoods
+
+**Test any month using:**
+
+```powershell
+py -3.11 -c "from tasks.t2_outlook import outlook; df=outlook(4); print('Rows:',len(df)); print('Lists:',df['list'].value_counts().to_dict()); print('Month test: PASSED' if len(df)==15 and df['list'].value_counts().eq(5).all() else 'Month test: FAILED')"
+```
+
+**Verified April test:**
+
+```text
+Rows: 15
+Lists: {'most': 5, 'largest_rise': 5, 'fewest': 5}
+Month test: PASSED
+```
+
+#### Integration with Task 5 assistant
+
+The team's `tasks/t5_assistant.py` imports `outlook()` from `tasks/t2_outlook.py`.
+
+The assistant falls back to `tasks/stubs.py` only if the real function is unavailable.
+
+**Integration test:**
+
+```powershell
+py -3.11 -c "from tasks.t5_assistant import _task; fn, stub = _task('t2_outlook', 'outlook'); print('Using stub:', stub); print('Rows:', len(fn(4)))"
+```
+
+**Verified output:**
+
+```text
+Using stub: False
+Rows: 15
+```
+
+This confirms that the assistant loads the real Task 2 implementation instead of the placeholder.
+
+### Member 1 — Files and Dependencies
+
+**Python implementations:**
+- `tasks/t1_ingest.py`
+- `tasks/t1_spark.py`
+- `tasks/t2_outlook.py`
+
+**Final outputs:**
+- `outputs/neighbourhood_month.parquet/`
+- `outputs/t1_summary.txt`
+- `outputs/t2_july.csv`
+- `outputs/t2_july.md`
+- `outputs/t2_december.csv`
+- `outputs/t2_december.md`
+
+**API caches:**
+- `cache/socrata/`
+- `cache/llm/`
+
+**Required Python packages include:**
+- `pandas`
+- `pyarrow`
+- `pyspark==3.5.3`
+- `python-dotenv`
+- `requests`
+- `tabulate`
+
+Install project dependencies from the repository root:
+
+```powershell
+py -3.11 -m pip install -r requirements.txt
+```
+
+The completed Task 1 and Task 2 implementations and outputs were committed and pushed to the team GitHub repository.
+
+**Note:** All incident counts refer to reported incidents in the SPD dataset. These figures should not be interpreted as definitive measures of neighbourhood safety.
+
+---
+
+---
+
+## How Teammates Can Use Member 1's Tasks 1 and 2
+
+Member 1 has completed the Seattle incident data ingestion, Spark processing, and monthly neighbourhood outlook functions.
+
+The processed data and scripts are already available in the team's GitHub repository. Teammates do not need to download the original 253,651 incident records or rerun Spark to use Task 2.
+
+### Step 1 — Get the latest project files
+
+Open PowerShell in your existing `grp46-seattle` repository and run:
+
+```powershell
+git pull origin main
+```
+
+If you have not cloned the repository yet:
+
+```powershell
+git clone https://github.com/Alinejj/grp46-seattle.git
+cd grp46-seattle
+```
+
+If Git reports conflicting local changes, resolve those before pulling. Do not discard teammates' work.
+
+### Step 2 — Install the dependencies
+
+From the repository root, use Python 3.11:
+
+```powershell
+py -3.11 -m pip install -r requirements.txt
+```
+
+The important packages for Member 1's functions are pandas, pyarrow, python-dotenv, requests, tabulate, and PySpark.
+
+### Step 3 — Verify the processed incident dataset
+
+The processed data is already committed at:
+
+`outputs/neighbourhood_month.parquet/`
+
+You can read it with pandas:
+
+```powershell
+py -3.11 -c "import pandas as pd; df=pd.read_parquet('outputs/neighbourhood_month.parquet'); print(df.head().to_string(index=False)); print('Total incidents:', df['total'].sum())"
+```
+
+Expected total:
+
+```text
+Total incidents: 201572
+```
+
+This dataset covers 58 Seattle neighbourhoods from 2022 through 2024.
+
+### Step 4 — Use the Task 2 outlook function
+
+Import `outlook` from `tasks.t2_outlook`.
+
+For example, to see July:
+
+```powershell
+py -3.11 -c "from tasks.t2_outlook import outlook; print(outlook(7).to_string(index=False))"
+```
+
+For December:
+
+```powershell
+py -3.11 -c "from tasks.t2_outlook import outlook; print(outlook(12).to_string(index=False))"
+```
+
+For September:
+
+```powershell
+py -3.11 -c "from tasks.t2_outlook import outlook; print(outlook(9).to_string(index=False))"
+```
+
+The month argument accepts any integer from 1 to 12.
+
+Each call returns a pandas DataFrame with exactly 15 rows:
+- 5 neighbourhoods with the most reported incidents
+- 5 neighbourhoods with the largest seasonal ratios
+- 5 neighbourhoods with the fewest reported incidents
+
+The returned DataFrame contains:
+`list`, `neighbourhood`, `avg_incidents`, `share_pct`, `seasonal_ratio`, `persons`, and `property`.
+
+### Step 5 — Call Task 2 from another Python file
+
+Other teammates can use the function directly:
+
+```python
+from tasks.t2_outlook import outlook
+
+month = 7
+incidents = outlook(month)
+
+print(incidents)
+```
+
+The function returns real incident statistics and does not make an LLM API call.
+
+### Step 6 — Use Task 2 with the team's assistant
+
+`tasks/t5_assistant.py` already imports the real Task 2 function.
+
+The relevant integration is:
+
+```python
+fn, used_stub = _task("t2_outlook", "outlook")
+tables = {"neighbourhood_outlook": fn(req["month"])}
+```
+
+To confirm that the real implementation is being used:
+
+```powershell
+py -3.11 -c "from tasks.t5_assistant import _task; fn, stub = _task('t2_outlook', 'outlook'); print('Using stub:', stub); print('Rows:', len(fn(4)))"
+```
+
+Expected output:
+
+```text
+Using stub: False
+Rows: 15
+```
+
+`Using stub: False` confirms the assistant is loading Member 1's implementation rather than the placeholder data.
+
+### Step 7 — View the pre-generated July and December results
+
+These four files are already in the repository:
+
+- `outputs/t2_july.csv`
+- `outputs/t2_july.md`
+- `outputs/t2_december.csv`
+- `outputs/t2_december.md`
+
+The CSV files contain the calculated rankings and statistics.
+
+The Markdown files contain the LLM-generated summaries and neighbourhood ranking tables.
+
+Teammates can read these files without configuring an API key.
+
+### Step 8 — Regenerate the LLM summaries (only if needed)
+
+To generate new July and December summaries, configure a Groq API key in a local `.env` file:
+
+```text
+GROQ_API_KEY=your_personal_key_here
+```
+
+Do not commit `.env` or share API keys.
+
+Then run:
+
+```powershell
+py -3.11 -m tasks.t2_outlook
+```
+
+This regenerates the July and December CSV and Markdown files.
+
+The script checks the LLM summaries against the calculated data using `common.numcheck.check()`.
+
+A successful run prints:
+
+```text
+Numerical verification: True
+```
+
+for both months.
+
+If verification fails, the unsupported AI-written summary is omitted. The underlying CSV calculations remain available.
+
+### Important Notes for Teammates
+
+- Use `outlook(month)` when you need incident rankings for any calendar month.
+- Use `outputs/neighbourhood_month.parquet/` when you need the complete processed incident statistics.
+- Do not use `tasks/stubs.py` for real Task 2 results.
+- Do not rerun the full Task 1 ingestion unless you specifically need to regenerate the source dataset.
+- Task 1 regeneration requires the raw Parquet files, which are not included in GitHub.
+- The existing Docker image `groupproj1-spark-ready` was used in Member 1's local development environment and may not be available on other machines.
+- All statistics describe reported incidents, not definitive neighbourhood safety.
+
