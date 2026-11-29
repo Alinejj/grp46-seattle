@@ -1,0 +1,45 @@
+{
+  "retrieved_at": "2026-11-29T17:21:15.594797+00:00",
+  "url": "https://data.xotelo.com/api/rates",
+  "params": {
+    "adults": 2,
+    "chk_in": "2027-05-03",
+    "chk_out": "2027-05-07",
+    "hotel_key": "g60878-d1723585"
+  },
+  "data": {
+    "error": null,
+    "result": {
+      "chk_in": "2027-05-03",
+      "chk_out": "2027-05-07",
+      "currency": "USD",
+      "rates": [
+        {
+          "code": "WIHP",
+          "name": "Staypineapple.com",
+          "rate": 135,
+          "tax": null
+        },
+        {
+          "code": "BookingCom",
+          "name": "Booking.com",
+          "rate": 224,
+          "tax": null
+        },
+        {
+          "code": "Agoda",
+          "name": "Agoda.com",
+          "rate": 223,
+          "tax": null
+        },
+        {
+          "code": "CtripTA",
+          "name": "Trip.com",
+          "rate": 173,
+          "tax": null
+        }
+      ]
+    },
+    "timestamp": 1795972875426
+  }
+}

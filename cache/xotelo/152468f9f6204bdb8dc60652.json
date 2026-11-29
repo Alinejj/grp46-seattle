@@ -1,0 +1,45 @@
+{
+  "retrieved_at": "2026-11-29T17:35:14.956914+00:00",
+  "url": "https://data.xotelo.com/api/rates",
+  "params": {
+    "adults": 2,
+    "chk_in": "2027-02-14",
+    "chk_out": "2027-02-17",
+    "hotel_key": "g60878-d100570"
+  },
+  "data": {
+    "error": null,
+    "result": {
+      "chk_in": "2027-02-14",
+      "chk_out": "2027-02-17",
+      "currency": "USD",
+      "rates": [
+        {
+          "code": "Marriott1",
+          "name": "Westin.com",
+          "rate": 217,
+          "tax": null
+        },
+        {
+          "code": "BookingCom",
+          "name": "Booking.com",
+          "rate": 213,
+          "tax": null
+        },
+        {
+          "code": "Agoda",
+          "name": "Agoda.com",
+          "rate": 212,
+          "tax": null
+        },
+        {
+          "code": "CtripTA",
+          "name": "Trip.com",
+          "rate": 217,
+          "tax": null
+        }
+      ]
+    },
+    "timestamp": 1795973714752
+  }
+}

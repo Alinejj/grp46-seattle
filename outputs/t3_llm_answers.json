@@ -1190,591 +1190,591 @@
   "with_data": {
     "groq": {
       "model": "openai/gpt-oss-120b",
-      "run_at": "2026-11-24T22:14:30.495556+00:00",
+      "run_at": "2026-11-29T16:57:17.252900+00:00",
       "raw_answer": {
         "neighbourhoods": [
           {
             "name": "ALASKA JUNCTION",
-            "rating": 2,
-            "incidents_per_month": 125
+            "rating": 4,
+            "incidents_per_month": 101
           },
           {
             "name": "ALKI",
-            "rating": 1,
-            "incidents_per_month": 39
+            "rating": 2,
+            "incidents_per_month": 31
           },
           {
             "name": "BALLARD NORTH",
-            "rating": 2,
-            "incidents_per_month": 116
+            "rating": 4,
+            "incidents_per_month": 99
           },
           {
             "name": "BALLARD SOUTH",
             "rating": 5,
-            "incidents_per_month": 253
+            "incidents_per_month": 212
           },
           {
             "name": "BELLTOWN",
             "rating": 4,
-            "incidents_per_month": 164
+            "incidents_per_month": 126
           },
           {
             "name": "BITTERLAKE",
             "rating": 4,
-            "incidents_per_month": 155
+            "incidents_per_month": 122
           },
           {
             "name": "BRIGHTON/DUNLAP",
             "rating": 2,
-            "incidents_per_month": 90
+            "incidents_per_month": 69
           },
           {
             "name": "CAPITOL HILL",
             "rating": 5,
-            "incidents_per_month": 460
+            "incidents_per_month": 352
           },
           {
             "name": "CENTRAL AREA/SQUIRE PARK",
             "rating": 4,
-            "incidents_per_month": 195
+            "incidents_per_month": 152
           },
           {
             "name": "CHINATOWN/INTERNATIONAL DISTRICT",
-            "rating": 5,
-            "incidents_per_month": 215
+            "rating": 4,
+            "incidents_per_month": 153
           },
           {
             "name": "CLAREMONT/RAINIER VISTA",
-            "rating": 1,
-            "incidents_per_month": 52
+            "rating": 2,
+            "incidents_per_month": 37
           },
           {
             "name": "COLUMBIA CITY",
-            "rating": 1,
-            "incidents_per_month": 43
+            "rating": 2,
+            "incidents_per_month": 36
           },
           {
             "name": "COMMERCIAL DUWAMISH",
             "rating": 1,
-            "incidents_per_month": 6
+            "incidents_per_month": 5
           },
           {
             "name": "COMMERCIAL HARBOR ISLAND",
             "rating": 1,
-            "incidents_per_month": 4
+            "incidents_per_month": 3
           },
           {
             "name": "DOWNTOWN COMMERCIAL",
             "rating": 5,
-            "incidents_per_month": 421
+            "incidents_per_month": 310
           },
           {
             "name": "EASTLAKE - EAST",
             "rating": 1,
-            "incidents_per_month": 11
+            "incidents_per_month": 10
           },
           {
             "name": "EASTLAKE - WEST",
             "rating": 2,
-            "incidents_per_month": 48
+            "incidents_per_month": 42
           },
           {
             "name": "FAUNTLEROY SW",
-            "rating": 1,
-            "incidents_per_month": 24
+            "rating": 2,
+            "incidents_per_month": 19
           },
           {
             "name": "FIRST HILL",
-            "rating": 5,
-            "incidents_per_month": 255
+            "rating": 4,
+            "incidents_per_month": 188
           },
           {
             "name": "FREMONT",
-            "rating": 2,
-            "incidents_per_month": 124
+            "rating": 4,
+            "incidents_per_month": 108
           },
           {
             "name": "GENESEE",
-            "rating": 1,
-            "incidents_per_month": 25
+            "rating": 2,
+            "incidents_per_month": 20
           },
           {
             "name": "GEORGETOWN",
-            "rating": 2,
-            "incidents_per_month": 102
+            "rating": 3,
+            "incidents_per_month": 86
           },
           {
             "name": "GREENWOOD",
-            "rating": 3,
-            "incidents_per_month": 133
-          },
-          {
-            "name": "HIGHLAND PARK",
-            "rating": 2,
-            "incidents_per_month": 75
+            "rating": 4,
+            "incidents_per_month": 107
           },
           {
             "name": "HIGH POINT",
             "rating": 2,
-            "incidents_per_month": 58
+            "incidents_per_month": 45
+          },
+          {
+            "name": "HIGHLAND PARK",
+            "rating": 2,
+            "incidents_per_month": 59
           },
           {
             "name": "HILLMAN CITY",
-            "rating": 1,
-            "incidents_per_month": 30
+            "rating": 2,
+            "incidents_per_month": 23
           },
           {
             "name": "JUDKINS PARK/NORTH BEACON HILL",
             "rating": 2,
-            "incidents_per_month": 91
+            "incidents_per_month": 69
           },
           {
             "name": "LAKECITY",
             "rating": 4,
-            "incidents_per_month": 189
+            "incidents_per_month": 146
           },
           {
             "name": "LAKEWOOD/SEWARD PARK",
-            "rating": 1,
-            "incidents_per_month": 30
+            "rating": 2,
+            "incidents_per_month": 26
           },
           {
             "name": "MADISON PARK",
-            "rating": 1,
-            "incidents_per_month": 23
+            "rating": 2,
+            "incidents_per_month": 19
           },
           {
             "name": "MADRONA/LESCHI",
-            "rating": 2,
-            "incidents_per_month": 104
+            "rating": 3,
+            "incidents_per_month": 86
           },
           {
             "name": "MAGNOLIA",
-            "rating": 2,
-            "incidents_per_month": 103
+            "rating": 3,
+            "incidents_per_month": 86
           },
           {
             "name": "MID BEACON HILL",
             "rating": 2,
-            "incidents_per_month": 64
+            "incidents_per_month": 53
           },
           {
             "name": "MILLER PARK",
             "rating": 2,
-            "incidents_per_month": 50
+            "incidents_per_month": 42
           },
           {
             "name": "MONTLAKE/PORTAGE BAY",
-            "rating": 1,
-            "incidents_per_month": 43
+            "rating": 2,
+            "incidents_per_month": 38
           },
           {
             "name": "MORGAN",
             "rating": 2,
-            "incidents_per_month": 62
+            "incidents_per_month": 53
           },
           {
             "name": "MOUNT BAKER",
             "rating": 3,
-            "incidents_per_month": 125
+            "incidents_per_month": 97
           },
           {
             "name": "NEW HOLLY",
             "rating": 2,
-            "incidents_per_month": 49
+            "incidents_per_month": 38
           },
           {
             "name": "NORTH ADMIRAL",
             "rating": 2,
-            "incidents_per_month": 71
+            "incidents_per_month": 59
           },
           {
             "name": "NORTH BEACON HILL",
             "rating": 4,
-            "incidents_per_month": 148
+            "incidents_per_month": 118
           },
           {
             "name": "NORTH DELRIDGE",
-            "rating": 1,
-            "incidents_per_month": 55
+            "rating": 2,
+            "incidents_per_month": 44
           },
           {
             "name": "NORTHGATE",
             "rating": 5,
-            "incidents_per_month": 373
+            "incidents_per_month": 290
           },
           {
             "name": "PHINNEY RIDGE",
-            "rating": 1,
-            "incidents_per_month": 45
+            "rating": 2,
+            "incidents_per_month": 39
           },
           {
             "name": "PIGEON POINT",
             "rating": 1,
-            "incidents_per_month": 8
+            "incidents_per_month": 7
           },
           {
             "name": "PIONEER SQUARE",
             "rating": 2,
-            "incidents_per_month": 99
+            "incidents_per_month": 69
           },
           {
             "name": "QUEEN ANNE",
             "rating": 5,
-            "incidents_per_month": 375
+            "incidents_per_month": 315
           },
           {
             "name": "RAINIER BEACH",
             "rating": 2,
-            "incidents_per_month": 82
+            "incidents_per_month": 64
           },
           {
             "name": "RAINIER VIEW",
-            "rating": 1,
-            "incidents_per_month": 46
+            "rating": 2,
+            "incidents_per_month": 36
           },
           {
             "name": "ROOSEVELT/RAVENNA",
             "rating": 5,
-            "incidents_per_month": 269
+            "incidents_per_month": 234
           },
           {
             "name": "ROXHILL/WESTWOOD/ARBOR HEIGHTS",
             "rating": 3,
-            "incidents_per_month": 121
+            "incidents_per_month": 97
           },
           {
             "name": "SANDPOINT",
             "rating": 4,
-            "incidents_per_month": 160
+            "incidents_per_month": 135
           },
           {
             "name": "SLU/CASCADE",
             "rating": 5,
-            "incidents_per_month": 319
+            "incidents_per_month": 252
           },
           {
             "name": "SODO",
             "rating": 4,
-            "incidents_per_month": 139
+            "incidents_per_month": 121
           },
           {
             "name": "SOUTH BEACON HILL",
-            "rating": 1,
-            "incidents_per_month": 24
+            "rating": 2,
+            "incidents_per_month": 19
           },
           {
             "name": "SOUTH DELRIDGE",
-            "rating": 1,
-            "incidents_per_month": 30
+            "rating": 2,
+            "incidents_per_month": 23
           },
           {
             "name": "SOUTH PARK",
-            "rating": 1,
-            "incidents_per_month": 46
+            "rating": 2,
+            "incidents_per_month": 36
           },
           {
             "name": "UNIVERSITY",
             "rating": 5,
-            "incidents_per_month": 298
+            "incidents_per_month": 244
           },
           {
             "name": "WALLINGFORD",
-            "rating": 3,
-            "incidents_per_month": 116
+            "rating": 4,
+            "incidents_per_month": 102
           }
         ]
       },
       "valid": [
         {
           "name": "ALASKA JUNCTION",
-          "rating": 2,
-          "incidents_per_month": 125.0
+          "rating": 4,
+          "incidents_per_month": 101.0
         },
         {
           "name": "ALKI",
-          "rating": 1,
-          "incidents_per_month": 39.0
+          "rating": 2,
+          "incidents_per_month": 31.0
         },
         {
           "name": "BALLARD NORTH",
-          "rating": 2,
-          "incidents_per_month": 116.0
+          "rating": 4,
+          "incidents_per_month": 99.0
         },
         {
           "name": "BALLARD SOUTH",
           "rating": 5,
-          "incidents_per_month": 253.0
+          "incidents_per_month": 212.0
         },
         {
           "name": "BELLTOWN",
           "rating": 4,
-          "incidents_per_month": 164.0
+          "incidents_per_month": 126.0
         },
         {
           "name": "BITTERLAKE",
           "rating": 4,
-          "incidents_per_month": 155.0
+          "incidents_per_month": 122.0
         },
         {
           "name": "BRIGHTON/DUNLAP",
           "rating": 2,
-          "incidents_per_month": 90.0
+          "incidents_per_month": 69.0
         },
         {
           "name": "CAPITOL HILL",
           "rating": 5,
-          "incidents_per_month": 460.0
+          "incidents_per_month": 352.0
         },
         {
           "name": "CENTRAL AREA/SQUIRE PARK",
           "rating": 4,
-          "incidents_per_month": 195.0
+          "incidents_per_month": 152.0
         },
         {
           "name": "CHINATOWN/INTERNATIONAL DISTRICT",
-          "rating": 5,
-          "incidents_per_month": 215.0
+          "rating": 4,
+          "incidents_per_month": 153.0
         },
         {
           "name": "CLAREMONT/RAINIER VISTA",
-          "rating": 1,
-          "incidents_per_month": 52.0
+          "rating": 2,
+          "incidents_per_month": 37.0
         },
         {
           "name": "COLUMBIA CITY",
-          "rating": 1,
-          "incidents_per_month": 43.0
+          "rating": 2,
+          "incidents_per_month": 36.0
         },
         {
           "name": "COMMERCIAL DUWAMISH",
           "rating": 1,
-          "incidents_per_month": 6.0
+          "incidents_per_month": 5.0
         },
         {
           "name": "COMMERCIAL HARBOR ISLAND",
           "rating": 1,
-          "incidents_per_month": 4.0
+          "incidents_per_month": 3.0
         },
         {
           "name": "DOWNTOWN COMMERCIAL",
           "rating": 5,
-          "incidents_per_month": 421.0
+          "incidents_per_month": 310.0
         },
         {
           "name": "EASTLAKE - EAST",
           "rating": 1,
-          "incidents_per_month": 11.0
+          "incidents_per_month": 10.0
         },
         {
           "name": "EASTLAKE - WEST",
           "rating": 2,
-          "incidents_per_month": 48.0
+          "incidents_per_month": 42.0
         },
         {
           "name": "FAUNTLEROY SW",
-          "rating": 1,
-          "incidents_per_month": 24.0
+          "rating": 2,
+          "incidents_per_month": 19.0
         },
         {
           "name": "FIRST HILL",
-          "rating": 5,
-          "incidents_per_month": 255.0
+          "rating": 4,
+          "incidents_per_month": 188.0
         },
         {
           "name": "FREMONT",
-          "rating": 2,
-          "incidents_per_month": 124.0
+          "rating": 4,
+          "incidents_per_month": 108.0
         },
         {
           "name": "GENESEE",
-          "rating": 1,
-          "incidents_per_month": 25.0
+          "rating": 2,
+          "incidents_per_month": 20.0
         },
         {
           "name": "GEORGETOWN",
-          "rating": 2,
-          "incidents_per_month": 102.0
+          "rating": 3,
+          "incidents_per_month": 86.0
         },
         {
           "name": "GREENWOOD",
-          "rating": 3,
-          "incidents_per_month": 133.0
-        },
-        {
-          "name": "HIGHLAND PARK",
-          "rating": 2,
-          "incidents_per_month": 75.0
+          "rating": 4,
+          "incidents_per_month": 107.0
         },
         {
           "name": "HIGH POINT",
           "rating": 2,
-          "incidents_per_month": 58.0
+          "incidents_per_month": 45.0
+        },
+        {
+          "name": "HIGHLAND PARK",
+          "rating": 2,
+          "incidents_per_month": 59.0
         },
         {
           "name": "HILLMAN CITY",
-          "rating": 1,
-          "incidents_per_month": 30.0
+          "rating": 2,
+          "incidents_per_month": 23.0
         },
         {
           "name": "JUDKINS PARK/NORTH BEACON HILL",
           "rating": 2,
-          "incidents_per_month": 91.0
+          "incidents_per_month": 69.0
         },
         {
           "name": "LAKECITY",
           "rating": 4,
-          "incidents_per_month": 189.0
+          "incidents_per_month": 146.0
         },
         {
           "name": "LAKEWOOD/SEWARD PARK",
-          "rating": 1,
-          "incidents_per_month": 30.0
+          "rating": 2,
+          "incidents_per_month": 26.0
         },
         {
           "name": "MADISON PARK",
-          "rating": 1,
-          "incidents_per_month": 23.0
+          "rating": 2,
+          "incidents_per_month": 19.0
         },
         {
           "name": "MADRONA/LESCHI",
-          "rating": 2,
-          "incidents_per_month": 104.0
+          "rating": 3,
+          "incidents_per_month": 86.0
         },
         {
           "name": "MAGNOLIA",
-          "rating": 2,
-          "incidents_per_month": 103.0
+          "rating": 3,
+          "incidents_per_month": 86.0
         },
         {
           "name": "MID BEACON HILL",
           "rating": 2,
-          "incidents_per_month": 64.0
+          "incidents_per_month": 53.0
         },
         {
           "name": "MILLER PARK",
           "rating": 2,
-          "incidents_per_month": 50.0
+          "incidents_per_month": 42.0
         },
         {
           "name": "MONTLAKE/PORTAGE BAY",
-          "rating": 1,
-          "incidents_per_month": 43.0
+          "rating": 2,
+          "incidents_per_month": 38.0
         },
         {
           "name": "MORGAN",
           "rating": 2,
-          "incidents_per_month": 62.0
+          "incidents_per_month": 53.0
         },
         {
           "name": "MOUNT BAKER",
           "rating": 3,
-          "incidents_per_month": 125.0
+          "incidents_per_month": 97.0
         },
         {
           "name": "NEW HOLLY",
           "rating": 2,
-          "incidents_per_month": 49.0
+          "incidents_per_month": 38.0
         },
         {
           "name": "NORTH ADMIRAL",
           "rating": 2,
-          "incidents_per_month": 71.0
+          "incidents_per_month": 59.0
         },
         {
           "name": "NORTH BEACON HILL",
           "rating": 4,
-          "incidents_per_month": 148.0
+          "incidents_per_month": 118.0
         },
         {
           "name": "NORTH DELRIDGE",
-          "rating": 1,
-          "incidents_per_month": 55.0
+          "rating": 2,
+          "incidents_per_month": 44.0
         },
         {
           "name": "NORTHGATE",
           "rating": 5,
-          "incidents_per_month": 373.0
+          "incidents_per_month": 290.0
         },
         {
           "name": "PHINNEY RIDGE",
-          "rating": 1,
-          "incidents_per_month": 45.0
+          "rating": 2,
+          "incidents_per_month": 39.0
         },
         {
           "name": "PIGEON POINT",
           "rating": 1,
-          "incidents_per_month": 8.0
+          "incidents_per_month": 7.0
         },
         {
           "name": "PIONEER SQUARE",
           "rating": 2,
-          "incidents_per_month": 99.0
+          "incidents_per_month": 69.0
         },
         {
           "name": "QUEEN ANNE",
           "rating": 5,
-          "incidents_per_month": 375.0
+          "incidents_per_month": 315.0
         },
         {
           "name": "RAINIER BEACH",
           "rating": 2,
-          "incidents_per_month": 82.0
+          "incidents_per_month": 64.0
         },
         {
           "name": "RAINIER VIEW",
-          "rating": 1,
-          "incidents_per_month": 46.0
+          "rating": 2,
+          "incidents_per_month": 36.0
         },
         {
           "name": "ROOSEVELT/RAVENNA",
           "rating": 5,
-          "incidents_per_month": 269.0
+          "incidents_per_month": 234.0
         },
         {
           "name": "ROXHILL/WESTWOOD/ARBOR HEIGHTS",
           "rating": 3,
-          "incidents_per_month": 121.0
+          "incidents_per_month": 97.0
         },
         {
           "name": "SANDPOINT",
           "rating": 4,
-          "incidents_per_month": 160.0
+          "incidents_per_month": 135.0
         },
         {
           "name": "SLU/CASCADE",
           "rating": 5,
-          "incidents_per_month": 319.0
+          "incidents_per_month": 252.0
         },
         {
           "name": "SODO",
           "rating": 4,
-          "incidents_per_month": 139.0
+          "incidents_per_month": 121.0
         },
         {
           "name": "SOUTH BEACON HILL",
-          "rating": 1,
-          "incidents_per_month": 24.0
+          "rating": 2,
+          "incidents_per_month": 19.0
         },
         {
           "name": "SOUTH DELRIDGE",
-          "rating": 1,
-          "incidents_per_month": 30.0
+          "rating": 2,
+          "incidents_per_month": 23.0
         },
         {
           "name": "SOUTH PARK",
-          "rating": 1,
-          "incidents_per_month": 46.0
+          "rating": 2,
+          "incidents_per_month": 36.0
         },
         {
           "name": "UNIVERSITY",
           "rating": 5,
-          "incidents_per_month": 298.0
+          "incidents_per_month": 244.0
         },
         {
           "name": "WALLINGFORD",
-          "rating": 3,
-          "incidents_per_month": 116.0
+          "rating": 4,
+          "incidents_per_month": 102.0
         }
       ],
       "skipped": [],
@@ -1783,298 +1783,298 @@
     },
     "gemini": {
       "model": "gemini-3.5-flash",
-      "run_at": "2026-11-24T22:15:06.938657+00:00",
+      "run_at": "2026-11-29T16:58:04.891933+00:00",
       "raw_answer": {
         "neighbourhoods": [
           {
             "name": "ALASKA JUNCTION",
             "rating": 4,
-            "incidents_per_month": 125
+            "incidents_per_month": 101
           },
           {
             "name": "ALKI",
             "rating": 1,
-            "incidents_per_month": 39
+            "incidents_per_month": 31
           },
           {
             "name": "BALLARD NORTH",
             "rating": 3,
-            "incidents_per_month": 116
+            "incidents_per_month": 99
           },
           {
             "name": "BALLARD SOUTH",
             "rating": 5,
-            "incidents_per_month": 253
+            "incidents_per_month": 212
           },
           {
             "name": "BELLTOWN",
             "rating": 4,
-            "incidents_per_month": 164
+            "incidents_per_month": 127
           },
           {
             "name": "BITTERLAKE",
             "rating": 4,
-            "incidents_per_month": 155
+            "incidents_per_month": 123
           },
           {
             "name": "BRIGHTON/DUNLAP",
             "rating": 3,
-            "incidents_per_month": 90
+            "incidents_per_month": 70
           },
           {
             "name": "CAPITOL HILL",
             "rating": 5,
-            "incidents_per_month": 460
+            "incidents_per_month": 352
           },
           {
             "name": "CENTRAL AREA/SQUIRE PARK",
-            "rating": 5,
-            "incidents_per_month": 195
+            "rating": 4,
+            "incidents_per_month": 152
           },
           {
             "name": "CHINATOWN/INTERNATIONAL DISTRICT",
-            "rating": 5,
-            "incidents_per_month": 215
+            "rating": 4,
+            "incidents_per_month": 154
           },
           {
             "name": "CLAREMONT/RAINIER VISTA",
             "rating": 2,
-            "incidents_per_month": 52
+            "incidents_per_month": 37
           },
           {
             "name": "COLUMBIA CITY",
             "rating": 2,
-            "incidents_per_month": 43
+            "incidents_per_month": 37
           },
           {
             "name": "COMMERCIAL DUWAMISH",
             "rating": 1,
-            "incidents_per_month": 6
+            "incidents_per_month": 5
           },
           {
             "name": "COMMERCIAL HARBOR ISLAND",
             "rating": 1,
-            "incidents_per_month": 4
+            "incidents_per_month": 3
           },
           {
             "name": "DOWNTOWN COMMERCIAL",
             "rating": 5,
-            "incidents_per_month": 421
+            "incidents_per_month": 310
           },
           {
             "name": "EASTLAKE - EAST",
             "rating": 1,
-            "incidents_per_month": 11
+            "incidents_per_month": 10
           },
           {
             "name": "EASTLAKE - WEST",
             "rating": 2,
-            "incidents_per_month": 48
+            "incidents_per_month": 43
           },
           {
             "name": "FAUNTLEROY SW",
             "rating": 1,
-            "incidents_per_month": 24
+            "incidents_per_month": 20
           },
           {
             "name": "FIRST HILL",
             "rating": 5,
-            "incidents_per_month": 255
+            "incidents_per_month": 188
           },
           {
             "name": "FREMONT",
             "rating": 4,
-            "incidents_per_month": 124
+            "incidents_per_month": 108
           },
           {
             "name": "GENESEE",
             "rating": 1,
-            "incidents_per_month": 25
+            "incidents_per_month": 21
           },
           {
             "name": "GEORGETOWN",
             "rating": 3,
-            "incidents_per_month": 102
+            "incidents_per_month": 87
           },
           {
             "name": "GREENWOOD",
             "rating": 4,
-            "incidents_per_month": 133
-          },
-          {
-            "name": "HIGHLAND PARK",
-            "rating": 3,
-            "incidents_per_month": 75
+            "incidents_per_month": 107
           },
           {
             "name": "HIGH POINT",
             "rating": 2,
-            "incidents_per_month": 58
+            "incidents_per_month": 45
+          },
+          {
+            "name": "HIGHLAND PARK",
+            "rating": 3,
+            "incidents_per_month": 59
           },
           {
             "name": "HILLMAN CITY",
             "rating": 1,
-            "incidents_per_month": 30
+            "incidents_per_month": 24
           },
           {
             "name": "JUDKINS PARK/NORTH BEACON HILL",
             "rating": 3,
-            "incidents_per_month": 91
+            "incidents_per_month": 69
           },
           {
             "name": "LAKECITY",
             "rating": 4,
-            "incidents_per_month": 189
+            "incidents_per_month": 146
           },
           {
             "name": "LAKEWOOD/SEWARD PARK",
             "rating": 1,
-            "incidents_per_month": 30
+            "incidents_per_month": 27
           },
           {
             "name": "MADISON PARK",
             "rating": 1,
-            "incidents_per_month": 23
+            "incidents_per_month": 20
           },
           {
             "name": "MADRONA/LESCHI",
             "rating": 3,
-            "incidents_per_month": 104
+            "incidents_per_month": 86
           },
           {
             "name": "MAGNOLIA",
             "rating": 3,
-            "incidents_per_month": 103
+            "incidents_per_month": 86
           },
           {
             "name": "MID BEACON HILL",
             "rating": 2,
-            "incidents_per_month": 64
+            "incidents_per_month": 53
           },
           {
             "name": "MILLER PARK",
             "rating": 2,
-            "incidents_per_month": 50
+            "incidents_per_month": 42
           },
           {
             "name": "MONTLAKE/PORTAGE BAY",
             "rating": 2,
-            "incidents_per_month": 43
+            "incidents_per_month": 38
           },
           {
             "name": "MORGAN",
             "rating": 2,
-            "incidents_per_month": 62
+            "incidents_per_month": 53
           },
           {
             "name": "MOUNT BAKER",
-            "rating": 4,
-            "incidents_per_month": 125
+            "rating": 3,
+            "incidents_per_month": 98
           },
           {
             "name": "NEW HOLLY",
             "rating": 2,
-            "incidents_per_month": 49
+            "incidents_per_month": 38
           },
           {
             "name": "NORTH ADMIRAL",
             "rating": 3,
-            "incidents_per_month": 71
+            "incidents_per_month": 59
           },
           {
             "name": "NORTH BEACON HILL",
             "rating": 4,
-            "incidents_per_month": 148
+            "incidents_per_month": 119
           },
           {
             "name": "NORTH DELRIDGE",
             "rating": 2,
-            "incidents_per_month": 55
+            "incidents_per_month": 44
           },
           {
             "name": "NORTHGATE",
             "rating": 5,
-            "incidents_per_month": 373
+            "incidents_per_month": 291
           },
           {
             "name": "PHINNEY RIDGE",
             "rating": 2,
-            "incidents_per_month": 45
+            "incidents_per_month": 40
           },
           {
             "name": "PIGEON POINT",
             "rating": 1,
-            "incidents_per_month": 8
+            "incidents_per_month": 7
           },
           {
             "name": "PIONEER SQUARE",
             "rating": 3,
-            "incidents_per_month": 99
+            "incidents_per_month": 69
           },
           {
             "name": "QUEEN ANNE",
             "rating": 5,
-            "incidents_per_month": 375
+            "incidents_per_month": 316
           },
           {
             "name": "RAINIER BEACH",
             "rating": 3,
-            "incidents_per_month": 82
+            "incidents_per_month": 65
           },
           {
             "name": "RAINIER VIEW",
             "rating": 2,
-            "incidents_per_month": 46
+            "incidents_per_month": 36
           },
           {
             "name": "ROOSEVELT/RAVENNA",
             "rating": 5,
-            "incidents_per_month": 269
+            "incidents_per_month": 235
           },
           {
             "name": "ROXHILL/WESTWOOD/ARBOR HEIGHTS",
-            "rating": 4,
-            "incidents_per_month": 121
+            "rating": 3,
+            "incidents_per_month": 98
           },
           {
             "name": "SANDPOINT",
             "rating": 4,
-            "incidents_per_month": 160
+            "incidents_per_month": 135
           },
           {
             "name": "SLU/CASCADE",
             "rating": 5,
-            "incidents_per_month": 319
+            "incidents_per_month": 253
           },
           {
             "name": "SODO",
             "rating": 4,
-            "incidents_per_month": 139
+            "incidents_per_month": 122
           },
           {
             "name": "SOUTH BEACON HILL",
             "rating": 1,
-            "incidents_per_month": 24
+            "incidents_per_month": 20
           },
           {
             "name": "SOUTH DELRIDGE",
             "rating": 1,
-            "incidents_per_month": 30
+            "incidents_per_month": 23
           },
           {
             "name": "SOUTH PARK",
             "rating": 2,
-            "incidents_per_month": 46
+            "incidents_per_month": 36
           },
           {
             "name": "UNIVERSITY",
             "rating": 5,
-            "incidents_per_month": 298
+            "incidents_per_month": 244
           },
           {
             "name": "WALLINGFORD",
-            "rating": 3,
-            "incidents_per_month": 116
+            "rating": 4,
+            "incidents_per_month": 103
           }
         ]
       },
@@ -2082,292 +2082,292 @@
         {
           "name": "ALASKA JUNCTION",
           "rating": 4,
-          "incidents_per_month": 125.0
+          "incidents_per_month": 101.0
         },
         {
           "name": "ALKI",
           "rating": 1,
-          "incidents_per_month": 39.0
+          "incidents_per_month": 31.0
         },
         {
           "name": "BALLARD NORTH",
           "rating": 3,
-          "incidents_per_month": 116.0
+          "incidents_per_month": 99.0
         },
         {
           "name": "BALLARD SOUTH",
           "rating": 5,
-          "incidents_per_month": 253.0
+          "incidents_per_month": 212.0
         },
         {
           "name": "BELLTOWN",
           "rating": 4,
-          "incidents_per_month": 164.0
+          "incidents_per_month": 127.0
         },
         {
           "name": "BITTERLAKE",
           "rating": 4,
-          "incidents_per_month": 155.0
+          "incidents_per_month": 123.0
         },
         {
           "name": "BRIGHTON/DUNLAP",
           "rating": 3,
-          "incidents_per_month": 90.0
+          "incidents_per_month": 70.0
         },
         {
           "name": "CAPITOL HILL",
           "rating": 5,
-          "incidents_per_month": 460.0
+          "incidents_per_month": 352.0
         },
         {
           "name": "CENTRAL AREA/SQUIRE PARK",
-          "rating": 5,
-          "incidents_per_month": 195.0
+          "rating": 4,
+          "incidents_per_month": 152.0
         },
         {
           "name": "CHINATOWN/INTERNATIONAL DISTRICT",
-          "rating": 5,
-          "incidents_per_month": 215.0
+          "rating": 4,
+          "incidents_per_month": 154.0
         },
         {
           "name": "CLAREMONT/RAINIER VISTA",
           "rating": 2,
-          "incidents_per_month": 52.0
+          "incidents_per_month": 37.0
         },
         {
           "name": "COLUMBIA CITY",
           "rating": 2,
-          "incidents_per_month": 43.0
+          "incidents_per_month": 37.0
         },
         {
           "name": "COMMERCIAL DUWAMISH",
           "rating": 1,
-          "incidents_per_month": 6.0
+          "incidents_per_month": 5.0
         },
         {
           "name": "COMMERCIAL HARBOR ISLAND",
           "rating": 1,
-          "incidents_per_month": 4.0
+          "incidents_per_month": 3.0
         },
         {
           "name": "DOWNTOWN COMMERCIAL",
           "rating": 5,
-          "incidents_per_month": 421.0
+          "incidents_per_month": 310.0
         },
         {
           "name": "EASTLAKE - EAST",
           "rating": 1,
-          "incidents_per_month": 11.0
+          "incidents_per_month": 10.0
         },
         {
           "name": "EASTLAKE - WEST",
           "rating": 2,
-          "incidents_per_month": 48.0
+          "incidents_per_month": 43.0
         },
         {
           "name": "FAUNTLEROY SW",
           "rating": 1,
-          "incidents_per_month": 24.0
+          "incidents_per_month": 20.0
         },
         {
           "name": "FIRST HILL",
           "rating": 5,
-          "incidents_per_month": 255.0
+          "incidents_per_month": 188.0
         },
         {
           "name": "FREMONT",
           "rating": 4,
-          "incidents_per_month": 124.0
+          "incidents_per_month": 108.0
         },
         {
           "name": "GENESEE",
           "rating": 1,
-          "incidents_per_month": 25.0
+          "incidents_per_month": 21.0
         },
         {
           "name": "GEORGETOWN",
           "rating": 3,
-          "incidents_per_month": 102.0
+          "incidents_per_month": 87.0
         },
         {
           "name": "GREENWOOD",
           "rating": 4,
-          "incidents_per_month": 133.0
-        },
-        {
-          "name": "HIGHLAND PARK",
-          "rating": 3,
-          "incidents_per_month": 75.0
+          "incidents_per_month": 107.0
         },
         {
           "name": "HIGH POINT",
           "rating": 2,
-          "incidents_per_month": 58.0
+          "incidents_per_month": 45.0
+        },
+        {
+          "name": "HIGHLAND PARK",
+          "rating": 3,
+          "incidents_per_month": 59.0
         },
         {
           "name": "HILLMAN CITY",
           "rating": 1,
-          "incidents_per_month": 30.0
+          "incidents_per_month": 24.0
         },
         {
           "name": "JUDKINS PARK/NORTH BEACON HILL",
           "rating": 3,
-          "incidents_per_month": 91.0
+          "incidents_per_month": 69.0
         },
         {
           "name": "LAKECITY",
           "rating": 4,
-          "incidents_per_month": 189.0
+          "incidents_per_month": 146.0
         },
         {
           "name": "LAKEWOOD/SEWARD PARK",
           "rating": 1,
-          "incidents_per_month": 30.0
+          "incidents_per_month": 27.0
         },
         {
           "name": "MADISON PARK",
           "rating": 1,
-          "incidents_per_month": 23.0
+          "incidents_per_month": 20.0
         },
         {
           "name": "MADRONA/LESCHI",
           "rating": 3,
-          "incidents_per_month": 104.0
+          "incidents_per_month": 86.0
         },
         {
           "name": "MAGNOLIA",
           "rating": 3,
-          "incidents_per_month": 103.0
+          "incidents_per_month": 86.0
         },
         {
           "name": "MID BEACON HILL",
           "rating": 2,
-          "incidents_per_month": 64.0
+          "incidents_per_month": 53.0
         },
         {
           "name": "MILLER PARK",
           "rating": 2,
-          "incidents_per_month": 50.0
+          "incidents_per_month": 42.0
         },
         {
           "name": "MONTLAKE/PORTAGE BAY",
           "rating": 2,
-          "incidents_per_month": 43.0
+          "incidents_per_month": 38.0
         },
         {
           "name": "MORGAN",
           "rating": 2,
-          "incidents_per_month": 62.0
+          "incidents_per_month": 53.0
         },
         {
           "name": "MOUNT BAKER",
-          "rating": 4,
-          "incidents_per_month": 125.0
+          "rating": 3,
+          "incidents_per_month": 98.0
         },
         {
           "name": "NEW HOLLY",
           "rating": 2,
-          "incidents_per_month": 49.0
+          "incidents_per_month": 38.0
         },
         {
           "name": "NORTH ADMIRAL",
           "rating": 3,
-          "incidents_per_month": 71.0
+          "incidents_per_month": 59.0
         },
         {
           "name": "NORTH BEACON HILL",
           "rating": 4,
-          "incidents_per_month": 148.0
+          "incidents_per_month": 119.0
         },
         {
           "name": "NORTH DELRIDGE",
           "rating": 2,
-          "incidents_per_month": 55.0
+          "incidents_per_month": 44.0
         },
         {
           "name": "NORTHGATE",
           "rating": 5,
-          "incidents_per_month": 373.0
+          "incidents_per_month": 291.0
         },
         {
           "name": "PHINNEY RIDGE",
           "rating": 2,
-          "incidents_per_month": 45.0
+          "incidents_per_month": 40.0
         },
         {
           "name": "PIGEON POINT",
           "rating": 1,
-          "incidents_per_month": 8.0
+          "incidents_per_month": 7.0
         },
         {
           "name": "PIONEER SQUARE",
           "rating": 3,
-          "incidents_per_month": 99.0
+          "incidents_per_month": 69.0
         },
         {
           "name": "QUEEN ANNE",
           "rating": 5,
-          "incidents_per_month": 375.0
+          "incidents_per_month": 316.0
         },
         {
           "name": "RAINIER BEACH",
           "rating": 3,
-          "incidents_per_month": 82.0
+          "incidents_per_month": 65.0
         },
         {
           "name": "RAINIER VIEW",
           "rating": 2,
-          "incidents_per_month": 46.0
+          "incidents_per_month": 36.0
         },
         {
           "name": "ROOSEVELT/RAVENNA",
           "rating": 5,
-          "incidents_per_month": 269.0
+          "incidents_per_month": 235.0
         },
         {
           "name": "ROXHILL/WESTWOOD/ARBOR HEIGHTS",
-          "rating": 4,
-          "incidents_per_month": 121.0
+          "rating": 3,
+          "incidents_per_month": 98.0
         },
         {
           "name": "SANDPOINT",
           "rating": 4,
-          "incidents_per_month": 160.0
+          "incidents_per_month": 135.0
         },
         {
           "name": "SLU/CASCADE",
           "rating": 5,
-          "incidents_per_month": 319.0
+          "incidents_per_month": 253.0
         },
         {
           "name": "SODO",
           "rating": 4,
-          "incidents_per_month": 139.0
+          "incidents_per_month": 122.0
         },
         {
           "name": "SOUTH BEACON HILL",
           "rating": 1,
-          "incidents_per_month": 24.0
+          "incidents_per_month": 20.0
         },
         {
           "name": "SOUTH DELRIDGE",
           "rating": 1,
-          "incidents_per_month": 30.0
+          "incidents_per_month": 23.0
         },
         {
           "name": "SOUTH PARK",
           "rating": 2,
-          "incidents_per_month": 46.0
+          "incidents_per_month": 36.0
         },
         {
           "name": "UNIVERSITY",
           "rating": 5,
-          "incidents_per_month": 298.0
+          "incidents_per_month": 244.0
         },
         {
           "name": "WALLINGFORD",
-          "rating": 3,
-          "incidents_per_month": 116.0
+          "rating": 4,
+          "incidents_per_month": 103.0
         }
       ],
       "skipped": [],

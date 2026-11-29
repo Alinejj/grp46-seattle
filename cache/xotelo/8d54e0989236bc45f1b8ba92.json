@@ -1,0 +1,45 @@
+{
+  "retrieved_at": "2026-11-29T17:37:06.682023+00:00",
+  "url": "https://data.xotelo.com/api/rates",
+  "params": {
+    "adults": 2,
+    "chk_in": "2027-02-14",
+    "chk_out": "2027-02-17",
+    "hotel_key": "g60878-d123003"
+  },
+  "data": {
+    "error": null,
+    "result": {
+      "chk_in": "2027-02-14",
+      "chk_out": "2027-02-17",
+      "currency": "USD",
+      "rates": [
+        {
+          "code": "BookingCom",
+          "name": "Booking.com",
+          "rate": 128,
+          "tax": null
+        },
+        {
+          "code": "Agoda",
+          "name": "Agoda.com",
+          "rate": 121,
+          "tax": null
+        },
+        {
+          "code": "CtripTA",
+          "name": "Trip.com",
+          "rate": 129,
+          "tax": null
+        },
+        {
+          "code": "HiltonImages",
+          "name": "Homewood",
+          "rate": 128,
+          "tax": null
+        }
+      ]
+    },
+    "timestamp": 1795973826477
+  }
+}
