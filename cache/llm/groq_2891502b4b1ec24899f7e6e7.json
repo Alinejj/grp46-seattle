@@ -1,0 +1,8 @@
+{
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "system": "You are a helpful assistant.",
+  "user": "Reply with exactly: SafeStay LLM working",
+  "reply": "SafeStay LLM working",
+  "retrieved_at": "2026-11-29T04:46:53.856019+00:00"
+}
