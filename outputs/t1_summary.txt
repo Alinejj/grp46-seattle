@@ -1,0 +1,20 @@
+Original records: 253651
+After removing duplicates: 253651
+Removed in this step: 0
+After removing missing dates: 253651
+Removed in this step: 0
+After removing invalid neighborhoods: 251310
+Removed in this step: 2341
+After removing invalid coordinates: 216974
+Removed in this step: 34336
+After removing locations outside mapped Seattle: 216743
+Removed in this step: 231
+After excluding NOT_A_CRIME: 201572
+Removed in this step: 15171
+Neighborhoods: 58
+Date range: 2022-01-01 to 2024-12-31
+Category mapping:
+PERSON -> persons
+PROPERTY -> property
+SOCIETY, ANY, -, and other remaining values -> other
+NOT_A_CRIME -> excluded
