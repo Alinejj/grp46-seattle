@@ -213,6 +213,7 @@ def respond(message, state=None, today=None):
 INCIDENT_SOURCE = "Reported incidents: Seattle Police Department crime data (data.seattle.gov), 2022-2024"
 OSM_SOURCE = "Places: © OpenStreetMap contributors (ODbL), via the Overpass API"
 TEMP_SOURCE = "Temperatures: city_temperature.csv (Homework 2 and 4), 2020-2024"
+STUB_SOURCE = "STUB DATA: placeholder numbers until the real task code is in"
 MAX_ROWS_SENT = 15            # keep the prompt small
 
 ANSWER_SYSTEM = """You are SafeStay, a trip-planning assistant for Seattle. Answer the traveller's request in under 150 words, using ONLY the data provided.
@@ -235,7 +236,11 @@ def _task(module, name):
 
 
 def _price_source(meta):
-    when = meta.get("retrieved_at", "unknown time")
+    if not meta.get("retrieved_at"):
+        return "Hotel prices: none available for these dates (Xotelo not answering, nothing cached)"
+    when = meta["retrieved_at"]
+    if meta.get("source") == "serpapi":
+        return f"Hotel prices: Google Hotels via SerpApi (Xotelo unavailable), retrieved at {when}"
     if meta.get("source") == "live":
         return f"Hotel prices: Xotelo, retrieved live at {when}"
     age = meta.get("age_hours")
@@ -244,8 +249,9 @@ def _price_source(meta):
 
 
 def run_task(intent, req):
-    """Run the task code for one request. Returns (tables, sources, context, used_stub)."""
+    """Run the task code for one request. Returns (tables, sources, context, used_stub, warnings)."""
     used_stub = False
+    warnings = []
     context = {"data_period": "2022-2024"}
 
     if intent == "outlook":
@@ -260,6 +266,9 @@ def run_task(intent, req):
         tables = {"hotels_within_budget": hotels}
         sources = [_price_source(meta), INCIDENT_SOURCE]
         context.update(prices=meta)
+        used_stub = used_stub or bool(meta.get("top5_from_stub"))
+        if meta.get("warning"):
+            warnings.append(meta["warning"])
 
     elif intent == "nearby":
         fn, used_stub = _task("t4_hotels", "nearby_by_name")
@@ -267,12 +276,17 @@ def run_task(intent, req):
         tables = {"hotels_within_2_km": hotels}
         sources = [_price_source(meta)]
         context.update(prices=meta, radius_km=2)
+        used_stub = used_stub or bool(meta.get("top5_from_stub"))
+        if meta.get("warning"):
+            warnings.append(meta["warning"])
 
     elif intent == "best_month":
         fn, used_stub = _task("t6_best_months", "best_months")
-        tables = {"months_ranked": fn()}
+        months = fn()
+        tables = {"months_ranked": months}
         sources = [TEMP_SOURCE, INCIDENT_SOURCE]
         context.update(comfortable_temp_f=70, temperature_period="2020-2024", recommend_top=3)
+        used_stub = used_stub or bool(months.attrs.get("incidents_from_stub"))
 
     elif intent == "places":
         fn, used_stub = _task("t8_places", "places")
@@ -284,12 +298,13 @@ def run_task(intent, req):
         raise ValueError(f"unknown intent {intent}")
 
     if used_stub:
-        sources.insert(0, "STUB DATA: placeholder numbers until the real task code is in")
-    return tables, sources, context, used_stub
+        sources.insert(0, STUB_SOURCE)
+    return tables, sources, context, used_stub, warnings
 
 
 def _data_text(details, context, tables):
-    parts = [f"Request details: {json.dumps(details)}", f"Context: {json.dumps(context)}"]
+    parts = [f"Request details: {json.dumps(details, default=str)}",
+             f"Context: {json.dumps(context, default=str)}"]
     for name, df in tables.items():
         parts.append(f"### {name}\n{df.head(MAX_ROWS_SENT).to_csv(index=False)}")
     return "\n\n".join(parts)
@@ -308,18 +323,33 @@ def answer(message, intent, req, state):
         details["hotel_name"] = req["hotel_name"]
 
     try:
-        tables, sources, context, used_stub = run_task(intent, req)
-    except Exception as err:                       # a task failed: say so instead of crashing the chat
-        state["last_result"] = {"intent": intent, "number_check": "task_error", "error": str(err)[:200]}
+        tables, sources, context, used_stub, warnings = run_task(intent, req)
+    except ValueError as err:                      # a teammate's function explains the problem: show it
+        state["last_result"] = {"intent": intent, "number_check": "task_error", "error": str(err)[:300]}
+        return (f"Sorry, I couldn't do that: {err}", state, [])
+    except Exception as err:                       # anything else: say so instead of crashing the chat
+        state["last_result"] = {"intent": intent, "number_check": "task_error", "error": str(err)[:300]}
         return (f"Sorry, I couldn't get the results for that right now ({type(err).__name__}).", state, [])
 
+    notice = "\n".join(f"Note: {w}" for w in warnings)
+
+    # Nothing to summarise: say so plainly instead of asking the LLM to write about an empty table
+    if all(df.empty for df in tables.values()):
+        state["last_result"] = {"intent": intent, "number_check": "no_results", "used_stub": used_stub,
+                                "warnings": warnings, "tables": {}}
+        empty = "I didn't find any results for that request."
+        if intent == "hotels":
+            empty = "I didn't find any hotels with prices for those dates within your budget."
+        return ((notice + "\n" if notice else "") + empty, state, sources)
+
     data = _data_text(details, context, tables)
-    # Everything we sent is allowed in the answer: table rows, the request details and the context
+    # Everything we sent is allowed in the answer: table rows, the request details, the context
+    # and the column names
     sent_rows = [details, context] + [r for df in tables.values()
                                       for r in df.head(MAX_ROWS_SENT).to_dict("records")]
     if "prices" in context:
         sent_rows.append(context["prices"])
-        sent_rows += [list(df.columns) for df in tables.values()]   # column names were sent too (e.g. "in_top5_...")
+    sent_rows += [list(df.columns) for df in tables.values()]
 
     user = f'Traveller\'s request: "{message}"\n\n{data}'
     reply, status, bad = None, "fail", []
@@ -341,12 +371,15 @@ def answer(message, intent, req, state):
     if reply is None:
         reply = ("I couldn't write a summary where every number matched the data, "
                  "so here are the results directly:\n\n" + _table_text(tables))
+    if notice:
+        reply = f"{notice}\n\n{reply}"             # service problems are always shown, never left to the LLM
 
     state["last_result"] = {
         "intent": intent,
         "number_check": status,
         "bad_numbers": bad if status == "fail" else [],
         "used_stub": used_stub,
+        "warnings": warnings,
         "tables": {name: df.to_dict("records") for name, df in tables.items()},
     }
     return reply, state, sources

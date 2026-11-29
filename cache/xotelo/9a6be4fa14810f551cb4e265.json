@@ -1,0 +1,20 @@
+{
+  "retrieved_at": "2026-11-29T16:59:38.861043+00:00",
+  "url": "https://data.xotelo.com/api/rates",
+  "params": {
+    "adults": 2,
+    "chk_in": "2026-12-27",
+    "chk_out": "2026-12-29",
+    "hotel_key": "g60878-d100567"
+  },
+  "data": {
+    "error": null,
+    "result": {
+      "chk_in": "2026-12-27",
+      "chk_out": "2026-12-29",
+      "currency": "USD",
+      "rates": []
+    },
+    "timestamp": 1795971574487
+  }
+}

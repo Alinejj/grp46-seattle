@@ -1,0 +1,51 @@
+{
+  "retrieved_at": "2026-11-29T17:25:18.373705+00:00",
+  "url": "https://data.xotelo.com/api/rates",
+  "params": {
+    "adults": 2,
+    "chk_in": "2027-05-03",
+    "chk_out": "2027-05-07",
+    "hotel_key": "g60878-d32978172"
+  },
+  "data": {
+    "error": null,
+    "result": {
+      "chk_in": "2027-05-03",
+      "chk_out": "2027-05-07",
+      "currency": "USD",
+      "rates": [
+        {
+          "code": "Marriott1",
+          "name": "Residence Inn",
+          "rate": 186,
+          "tax": null
+        },
+        {
+          "code": "BookingCom",
+          "name": "Booking.com",
+          "rate": 186,
+          "tax": null
+        },
+        {
+          "code": "Agoda",
+          "name": "Agoda.com",
+          "rate": 186,
+          "tax": null
+        },
+        {
+          "code": "CtripTA",
+          "name": "Trip.com",
+          "rate": 186,
+          "tax": null
+        },
+        {
+          "code": "Vio",
+          "name": "Vio.com",
+          "rate": 186,
+          "tax": null
+        }
+      ]
+    },
+    "timestamp": 1795973117985
+  }
+}

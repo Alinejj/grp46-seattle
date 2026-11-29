@@ -1,0 +1,33 @@
+{
+  "retrieved_at": "2026-11-29T17:17:22.245229+00:00",
+  "url": "https://data.xotelo.com/api/rates",
+  "params": {
+    "adults": 2,
+    "chk_in": "2027-03-12",
+    "chk_out": "2027-03-14",
+    "hotel_key": "g60878-d3440163"
+  },
+  "data": {
+    "error": null,
+    "result": {
+      "chk_in": "2027-03-12",
+      "chk_out": "2027-03-14",
+      "currency": "USD",
+      "rates": [
+        {
+          "code": "CtripTA",
+          "name": "Trip.com",
+          "rate": 80,
+          "tax": null
+        },
+        {
+          "code": "Vio",
+          "name": "Vio.com",
+          "rate": 74,
+          "tax": null
+        }
+      ]
+    },
+    "timestamp": 1795972639804
+  }
+}

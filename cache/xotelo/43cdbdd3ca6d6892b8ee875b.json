@@ -1,0 +1,45 @@
+{
+  "retrieved_at": "2026-11-29T17:42:15.094690+00:00",
+  "url": "https://data.xotelo.com/api/rates",
+  "params": {
+    "adults": 2,
+    "chk_in": "2027-04-18",
+    "chk_out": "2027-04-20",
+    "hotel_key": "g60878-d13998848"
+  },
+  "data": {
+    "error": null,
+    "result": {
+      "chk_in": "2027-04-18",
+      "chk_out": "2027-04-20",
+      "currency": "USD",
+      "rates": [
+        {
+          "code": "BookingCom",
+          "name": "Booking.com",
+          "rate": 200,
+          "tax": null
+        },
+        {
+          "code": "CtripTA",
+          "name": "Trip.com",
+          "rate": 196,
+          "tax": null
+        },
+        {
+          "code": "Agoda",
+          "name": "Agoda.com",
+          "rate": 171,
+          "tax": null
+        },
+        {
+          "code": "HiltonImages",
+          "name": "Curio",
+          "rate": 200,
+          "tax": null
+        }
+      ]
+    },
+    "timestamp": 1795974135009
+  }
+}
