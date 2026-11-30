@@ -205,6 +205,8 @@ def respond(message, state=None, today=None):
 
     state["pending"] = []
     state["last_behaviour"] = "answer"
+    if intent == "hotels" and state.get("refresh_hotel_prices"):
+        return answer(message, intent, {**merged, "refresh_hotel_prices": True}, state)
     return answer(message, intent, merged, state)
 
 
@@ -262,7 +264,8 @@ def run_task(intent, req):
 
     elif intent == "hotels":
         fn, used_stub = _task("t4_hotels", "search")
-        hotels, meta = fn(req["check_in"], req["nights"], req["guests"], req["max_price_per_night"], live=False)
+        hotels, meta = fn(req["check_in"], req["nights"], req["guests"], req["max_price_per_night"],
+                          live=bool(req.get("refresh_hotel_prices")))
         tables = {"hotels_within_budget": hotels}
         sources = [_price_source(meta), INCIDENT_SOURCE]
         context.update(prices=meta)
@@ -290,10 +293,28 @@ def run_task(intent, req):
 
     elif intent == "places":
         fn, used_stub = _task("t8_places", "places")
-        attractions, neighbourhoods = fn(req["month"], req.get("max_price_per_night"))
+        month, budget = req["month"], req.get("max_price_per_night")
+        stay = (req.get("check_in"), req.get("nights"), req.get("guests"))
+        exact_stay = not used_stub and all(stay) and date.fromisoformat(str(stay[0])).month == month
+        if exact_stay:
+            from tasks.t8_places import load_places_results
+
+            attractions, neighbourhoods, _, _ = load_places_results(month, budget, stay=stay)
+        else:
+            attractions, neighbourhoods = fn(month, budget)
         tables = {"top_attractions": attractions, "top_neighbourhoods": neighbourhoods}
         sources = [OSM_SOURCE, INCIDENT_SOURCE]
         context.update(top_attractions=10, top_neighbourhoods=5, hotel_radius_km=1)
+        if not used_stub:
+            meta = attractions.attrs.get("hotels", {})
+            if meta.get("n_priced_usd_hotels") and meta.get("retrieved_at"):
+                basis = "requested stay" if exact_stay else "reference stay"
+                dates = f"{meta['check_in']} to {meta['check_out']} for {meta['guests']} guests"
+                sources.append(f"{_price_source(meta)}. Rates apply to the {basis} from {dates}.")
+                keys = ("source", "retrieved_at", "check_in", "check_out", "nights", "guests")
+                context.update(hotel_price_basis=basis, prices={key: meta[key] for key in keys})
+            else:
+                sources.append("Hotel locations are from Xotelo. Rates are unavailable for this ranking.")
     else:
         raise ValueError(f"unknown intent {intent}")
 
@@ -352,6 +373,8 @@ def answer(message, intent, req, state):
     sent_rows += [list(df.columns) for df in tables.values()]
 
     user = f'Traveller\'s request: "{message}"\n\n{data}'
+    if intent == "places":
+        user += "\nWhen quoting a hotel rate, give the stay dates and identify a reference stay when used."
     reply, status, bad = None, "fail", []
     try:
         draft = chat(ANSWER_SYSTEM, user)
