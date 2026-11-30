@@ -251,7 +251,8 @@ def _serpapi_rates(check_in, check_out, guests):
         hotels.append({"hotel_key": hkey, "hotel": p["name"], "lat": spot["latitude"], "lon": spot["longitude"],
                        "neighbourhood": _neighbourhood(spot["latitude"], spot["longitude"])})
         rates[hkey] = {"rates": site_rates, "cheapest_site": cheapest, "cheapest_price": site_rates[cheapest],
-                       "retrieved_at": out["_meta"]["retrieved_at"], "source": "serpapi", "stale": False}
+                       "currency": "USD", "retrieved_at": out["_meta"]["retrieved_at"],
+                       "source": out["_meta"]["source"], "stale": out["_meta"]["stale"]}
     return pd.DataFrame(hotels), rates
 
 
@@ -308,7 +309,20 @@ def search(check_in, nights, guests, max_price, live=True):
     if warning:
         print(f"[t4] {warning}")
     last_table, last_meta = table, meta
-    return in_budget.reset_index(drop=True), meta
+
+    # keep per hotel price details available without adding columns to the search table
+    result = in_budget.reset_index(drop=True)
+    result.attrs["price_details"] = {
+        key: {
+            "price_provider": "serpapi" if source == "serpapi" else "xotelo",
+            "price_source": rates[key]["source"],
+            "price_retrieved_at_iso": rates[key]["retrieved_at"],
+            "price_currency": rates[key].get("currency"),
+            "price_stale": rates[key]["stale"],
+        }
+        for key in result.get("hotel_key", [])
+    }
+    return result, meta
 
 
 # other hotels within km of this one, cheapest first, using the latest search prices
