@@ -1,4 +1,6 @@
 ﻿.env
 .venv/
+.vscode/
+project_docs/
 __pycache__/
 data/raw/
