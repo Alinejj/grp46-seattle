@@ -1,23 +1,21 @@
 # Seattle Incident Outlook - December
 
-**Month 12 Incident Outlook – Seattle**
+**Month 12 – Reported‑incident outlook**
 
-- **Neighbourhoods with the most incidents**  
-  - **CAPITOL HILL** – avg incidents 335.33, share 6.23 %, seasonal ratio 0.95, persons 38.33, property 254.00  
-  - **QUEEN ANNE** – avg incidents 329.33, share 6.12 %, seasonal ratio 1.04, persons 25.67, property 289.33  
-  - **NORTHGATE** – avg incidents 276.00, share 5.13 %, seasonal ratio 0.95, persons 28.67, property 229.67  
+**Neighbourhoods with the most reported incidents**  
+- **CAPITOL HILL** – avg_incidents 335.33, share_pct 6.23, seasonal_ratio 0.95, persons 38.33, property 254.0  
+- **QUEEN ANNE** – avg_incidents 329.33, share_pct 6.12, seasonal_ratio 1.04, persons 25.67, property 289.33  
+- **NORTHGATE** – avg_incidents 276.0, share_pct 5.13, seasonal_ratio 0.95, persons 28.67, property 229.67  
 
-- **Largest seasonal increases**  
-  - **ROXHILL/WESTWOOD/ARBOR HEIGHTS** – seasonal ratio 1.24, avg incidents 120.67, share 2.24 %  
-  - **FREMONT** – seasonal ratio 1.10, avg incidents 119.33, share 2.22 %  
-  - **MONTLAKE/PORTAGE BAY** – seasonal ratio 1.11, avg incidents 42.33, share 0.79 %  
+**Neighbourhoods with the largest seasonal increases**  
+- **ROXHILL/WESTWOOD/ARBOR HEIGHTS** – seasonal_ratio 1.24, avg_incidents 120.67, share_pct 2.24, persons 9.33, property 103.67  
+- **FREMONT** – seasonal_ratio 1.10, avg_incidents 119.33, share_pct 2.22, persons 5.0, property 108.67  
+- **MONTLAKE/PORTAGE BAY** – seasonal_ratio 1.11, avg_incidents 42.33, share_pct 0.79, persons 0.33, property 37.33  
 
-- **Neighbourhoods with the fewest incidents**  
-  - **COMMERCIAL HARBOR ISLAND** – avg incidents 2.00, share 0.04 %, seasonal ratio 0.67, persons 0.00, property 1.67  
-  - **PIGEON POINT** – avg incidents 4.33, share 0.08 %, seasonal ratio 0.60, persons 0.00, property 4.33  
-  - **COMMERCIAL DUWAMISH** – avg incidents 4.33, share 0.08 %, seasonal ratio 0.86, persons 0.00, property 3.33  
-
-These figures highlight where incidents concentrate, which areas are seeing the sharpest seasonal upticks, and the neighborhoods with the lowest reported activity for month 12. Travelers should stay especially aware in the high‑incident zones and monitor any rising trends in the highlighted “largest rise” neighborhoods.
+**Neighbourhoods with the fewest reported incidents**  
+- **COMMERCIAL HARBOR ISLAND** – avg_incidents 2.0, share_pct 0.04, seasonal_ratio 0.67, persons 0.0, property 1.67  
+- **PIGEON POINT** – avg_incidents 4.33, share_pct 0.08, seasonal_ratio 0.6, persons 0.0, property 4.33  
+- **COMMERCIAL DUWAMISH** – avg_incidents 4.33, share_pct 0.08, seasonal_ratio 0.86, persons 0.0, property 3.33
 
 ## Neighbourhood Rankings
 

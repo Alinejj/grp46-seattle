@@ -90,14 +90,17 @@ def save_outlook(month, filename):
     output = ROOT / "outputs"
     output.mkdir(exist_ok=True)
 
-    csv_path = output / f"t2_{filename}.csv"
-    md_path = output / f"t2_{filename}.md"
+    csv_path = output / f"t2_outlook_{filename}.csv"
+    md_path = output / f"t2_summary_{filename}.md"
 
     df.to_csv(csv_path, index=False)
 
     system = (
         "You are writing a factual Seattle neighbourhood incident "
         "outlook for travellers. Use only the supplied table. "
+        "Say 'reported incidents'. Never describe an area as safe, "
+        "risky, low-risk or dangerous, and never tell travellers "
+        "to avoid or watch out for any area. "
         "Do not invent numbers or make unsupported safety claims. "
         "Keep the summary concise. Use the same neighbourhood names "
         "as the table. Copy every number exactly as shown, "
@@ -105,11 +108,11 @@ def save_outlook(month, filename):
     )
 
     user = (
-        f"Write a short incident outlook for month {month}. "
-        "Explain the neighbourhoods with the most incidents, "
-        "the largest seasonal increases, and the fewest incidents. "
-        "Use only these results:\n\n"
-        + df.to_string(index=False)
+        f"Write a short reported-incident outlook for month {month}. "
+        "Explain the neighbourhoods with the most reported incidents, "
+        "the largest seasonal increases, and the fewest reported incidents. "
+        "Use only these CSV results:\n\n"
+        + df.to_csv(index=False)
     )
 
     summary = chat(system, user)

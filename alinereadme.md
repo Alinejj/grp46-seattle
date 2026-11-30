@@ -381,10 +381,10 @@ save_outlook(12, "december")
 
 | File | Contents |
 |---|---|
-| `outputs/t2_july.csv` | July neighbourhood rankings and statistics |
-| `outputs/t2_july.md` | July AI-written summary and rankings table |
-| `outputs/t2_december.csv` | December neighbourhood rankings and statistics |
-| `outputs/t2_december.md` | December AI-written summary and rankings table |
+| `outputs/t2_outlook_july.csv` | July neighbourhood rankings and statistics |
+| `outputs/t2_summary_july.md` | July AI-written summary and rankings table |
+| `outputs/t2_outlook_december.csv` | December neighbourhood rankings and statistics |
+| `outputs/t2_summary_december.md` | December AI-written summary and rankings table |
 
 Both months were successfully generated with:
 
@@ -447,10 +447,10 @@ This confirms that the assistant loads the real Task 2 implementation instead of
 **Final outputs:**
 - `outputs/neighbourhood_month.parquet/`
 - `outputs/t1_summary.txt`
-- `outputs/t2_july.csv`
-- `outputs/t2_july.md`
-- `outputs/t2_december.csv`
-- `outputs/t2_december.md`
+- `outputs/t2_outlook_july.csv`
+- `outputs/t2_summary_july.md`
+- `outputs/t2_outlook_december.csv`
+- `outputs/t2_summary_december.md`
 
 **API caches:**
 - `cache/socrata/`
@@ -608,10 +608,10 @@ Rows: 15
 
 These four files are already in the repository:
 
-- `outputs/t2_july.csv`
-- `outputs/t2_july.md`
-- `outputs/t2_december.csv`
-- `outputs/t2_december.md`
+- `outputs/t2_outlook_july.csv`
+- `outputs/t2_summary_july.md`
+- `outputs/t2_outlook_december.csv`
+- `outputs/t2_summary_december.md`
 
 The CSV files contain the calculated rankings and statistics.
 
