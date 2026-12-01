@@ -1,20 +1,81 @@
-hotel,hotel_key,lat,lon,neighbourhood,agoda_com,booking_com,embassy,hampton,hotel_website,ihg,klook,mayflower_park,official_hotel,official_site,renaissance_hotels,staypineapple_com,trip_com,vio_com,cheapest_site,cheapest_price,stay_total,in_budget,in_top5_incident_area,price_retrieved_at
-Executive Hotel Pacific Downtown Seattle,g60878-d100547,47.607094,-122.333405,DOWNTOWN COMMERCIAL,84.0,105.0,,,,,,,,,,,105.0,,Agoda.com,84.0,252.0,True,True,2026-11-28 04:23 UTC
-Mayflower Park Hotel,g60878-d100542,47.612198,-122.33805,DOWNTOWN COMMERCIAL,94.0,159.0,,,,,,158.0,,,,,137.0,133.0,Agoda.com,94.0,282.0,True,True,2026-11-28 04:23 UTC
-Coast Seattle Downtown Hotel By APA,g60878-d100560,47.609406,-122.33327,DOWNTOWN COMMERCIAL,94.0,103.0,,,,,,,103.0,,,,,100.0,Agoda.com,94.0,282.0,True,True,2026-11-28 04:23 UTC
-Belltown Inn,g60878-d1101223,47.614693,-122.34509,BELLTOWN,101.0,115.0,,,112.0,,125.0,,,,,,109.0,,Agoda.com,101.0,303.0,True,False,2026-11-28 04:23 UTC
-Crowne Plaza Seattle-downtown By IHG,g60878-d100527,47.608208,-122.332115,DOWNTOWN COMMERCIAL,112.0,112.0,,,,128.0,,,,,,,128.0,,Booking.com,112.0,336.0,True,True,2026-11-28 04:22 UTC
-Holiday Inn Express & Suites Seattle Downtown - Lake Union by IHG,g60878-d223219,47.62026,-122.342735,SLU/CASCADE,134.0,134.0,,,,134.0,,,,,,,134.0,113.0,Vio.com,113.0,339.0,True,True,2026-11-28 04:23 UTC
-Hotel Sorrento,g60878-d100569,47.608994,-122.32684,FIRST HILL,131.0,140.0,,,,,,,,140.0,,,126.0,117.0,Vio.com,117.0,351.0,True,False,2026-11-28 04:24 UTC
-Hotel Max,g60878-d100587,47.61429,-122.33672,SLU/CASCADE,126.0,126.0,,,,,,,,,,,128.0,118.0,Vio.com,118.0,354.0,True,True,2026-11-28 04:23 UTC
-The Paramount Hotel,g60878-d112429,47.613182,-122.33348,DOWNTOWN COMMERCIAL,123.0,150.0,,,,,,,128.0,,,,150.0,122.0,Vio.com,122.0,366.0,True,True,2026-11-28 04:22 UTC
-"Staypineapple, The Maxwell Hotel, Seattle Center",g60878-d1723585,47.62557,-122.350815,QUEEN ANNE,130.0,154.0,,,,,,,,,,179.0,134.0,,Agoda.com,130.0,390.0,True,True,2026-11-28 04:23 UTC
-Mediterranean Inn,g60878-d258824,47.623116,-122.356865,QUEEN ANNE,131.0,168.0,,,164.0,,,,,,,,159.0,135.0,Agoda.com,131.0,393.0,True,True,2026-11-28 04:22 UTC
-Hampton Inn & Suites Seattle-Downtown,g60878-d123036,47.6261,-122.34691,QUEEN ANNE,131.0,131.0,,131.0,,,,,,,,,131.0,,Booking.com,131.0,393.0,True,True,2026-11-28 04:23 UTC
-Silver Cloud Hotel - Seattle Lake Union,g60878-d123022,47.629826,-122.32897,SLU/CASCADE,139.0,139.0,,,,,,,,,,,,,Booking.com,139.0,417.0,True,True,2026-11-28 04:23 UTC
-Silver Cloud Hotel - Seattle Broadway,g60878-d281658,47.61157,-122.32065,CAPITOL HILL,159.0,159.0,,,,,,,,,,,,,Booking.com,159.0,477.0,True,True,2026-11-28 04:23 UTC
-Silver Cloud Hotel - Seattle Stadium,g60878-d582371,47.592674,-122.33404,PIONEER SQUARE,189.0,189.0,,,,,,,,,,,,,Booking.com,189.0,567.0,True,False,2026-11-28 04:23 UTC
-Renaissance Seattle Hotel,g60878-d100554,47.606636,-122.33075,DOWNTOWN COMMERCIAL,215.0,215.0,,,,,,,,,220.0,,215.0,215.0,Booking.com,215.0,645.0,False,True,2026-11-28 04:23 UTC
-Inn at the Market,g60878-d100507,47.609783,-122.34153,DOWNTOWN COMMERCIAL,216.0,249.0,,,,,,,224.0,,,,234.0,,Agoda.com,216.0,648.0,False,True,2026-11-28 04:22 UTC
-Embassy Suites by Hilton Seattle Downtown Pioneer Square,g60878-d13142954,47.59808,-122.33093,PIONEER SQUARE,224.0,227.0,227.0,,,,,,,,,,227.0,,Agoda.com,224.0,672.0,False,False,2026-11-28 04:23 UTC
-Hyatt Regency Seattle,g60878-d15337161,47.614403,-122.334015,SLU/CASCADE,,,,,,,,,,,,,,450.0,Vio.com,450.0,1350.0,False,True,2026-11-28 04:24 UTC
+hotel,hotel_key,lat,lon,neighbourhood,agoda_com,booking_com,citizenm,courtyard,curio,element_com,embassy,fourseasons_com,hampton,homewood,hotel_website,ihg,kimpton,marriott_hotels,mayflower_park,mgallery,moxy_hotels,official_hotel,official_site,renaissance_hotels,residence_inn,sheraton_com,springhill_suites,staypineapple_com,tapestry,tributeportfolio,trip_com,vio_com,westin_com,whotels_com,cheapest_site,cheapest_price,stay_total,in_budget,in_top5_incident_area,price_retrieved_at
+Hotel Hotel,g60878-d3440163,47.651207,-122.350136,FREMONT,58.0,,,,,,,,,,,,,,,,,,,,,,,,,,84.0,57.0,,,Vio.com,57.0,171.0,True,False,2026-12-01 03:27 UTC
+Best Motel,g60878-d9775889,47.717216,-122.34559,BITTERLAKE,59.0,83.0,,,,,,,,,,,,,,,,,,,,,,,,,61.0,61.0,,,Agoda.com,59.0,177.0,True,False,2026-12-01 03:28 UTC
+Harry Potter Sweet Suites,g60878-d28611360,47.633034,-122.34549,QUEEN ANNE,68.0,86.0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Agoda.com,68.0,204.0,True,True,2026-12-01 03:29 UTC
+Back To The Future Sweet Suites,g60878-d28607282,47.63292,-122.345604,QUEEN ANNE,68.0,86.0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Agoda.com,68.0,204.0,True,True,2026-12-01 03:29 UTC
+"Quiet, Clean and Comfortable Room",g60878-d13149827,47.71931,-122.32825,NORTHGATE,,69.0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Booking.com,69.0,207.0,True,True,2026-12-01 03:28 UTC
+Travelodge by Wyndham Seattle by the Space Needle,g60878-d100574,47.620407,-122.34472,SLU/CASCADE,75.0,101.0,,,,,,,,,,,,,,,,,,,,,,,,,,77.0,,,Agoda.com,75.0,225.0,True,False,2026-12-01 03:26 UTC
+Best Western Plus Pioneer Square Hotel Downtown,g60878-d72572,47.601555,-122.33527,PIONEER SQUARE,86.0,86.0,,,,,,,,,,,,,,,,,,,,,,,,,86.0,86.0,,,Booking.com,86.0,258.0,True,False,2026-12-01 03:29 UTC
+Jabba's Palace,g60878-d34387492,47.64368,-122.36111,QUEEN ANNE,,86.0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Booking.com,86.0,258.0,True,True,2026-12-01 03:29 UTC
+Executive Hotel Pacific Downtown Seattle,g60878-d100547,47.607094,-122.333405,DOWNTOWN COMMERCIAL,91.0,114.0,,,,,,,,,,,,,,,,,,,,,,,,,114.0,,,,Agoda.com,91.0,273.0,True,True,2026-12-01 03:25 UTC
+Bobba Fett's Carbonite Suite,g60878-d28623567,47.64374,-122.36113,QUEEN ANNE,,92.0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Booking.com,92.0,276.0,True,True,2026-12-01 03:29 UTC
+Luke's Jedi Meditation Chamber,g60878-d34388006,47.643604,-122.363785,QUEEN ANNE,,92.0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Booking.com,92.0,276.0,True,True,2026-12-01 03:29 UTC
+Palpatine Sith Lord Suite,g60878-d34385640,47.64373,-122.36112,QUEEN ANNE,,92.0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Booking.com,92.0,276.0,True,True,2026-12-01 03:29 UTC
+Coast Seattle Downtown Hotel By APA,g60878-d100560,47.609406,-122.33327,DOWNTOWN COMMERCIAL,94.0,103.0,,,,,,,,,,,,,,,,103.0,,,,,,,,,,,,,Agoda.com,94.0,282.0,True,True,2026-12-01 03:25 UTC
+Mayflower Park Hotel,g60878-d100542,47.612198,-122.33805,DOWNTOWN COMMERCIAL,94.0,159.0,,,,,,,,,,,,,158.0,,,,,,,,,,,,158.0,153.0,,,Agoda.com,94.0,282.0,True,True,2026-12-01 03:24 UTC
+citizenM Seattle Pioneer Square,g60878-d24053104,47.601807,-122.335144,DOWNTOWN COMMERCIAL,94.0,94.0,94.0,,,,,,,,,,,,,,,,,,,,,,,,103.0,94.0,,,Booking.com,94.0,282.0,True,True,2026-12-01 03:26 UTC
+citizenM Seattle South Lake,g60878-d15236226,47.61997,-122.338875,SLU/CASCADE,98.0,98.0,96.0,,,,,,,,,,,,,,,,,,,,,,,,96.0,,,,CitizenM,96.0,288.0,True,False,2026-12-01 03:25 UTC
+Inn at Virginia Mason,g60878-d100538,47.609997,-122.32687,FIRST HILL,101.0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Agoda.com,101.0,303.0,True,False,2026-12-01 03:26 UTC
+La Quinta Inn & Suites by Wyndham Seattle Downtown,g60878-d217807,47.6179,-122.33995,SLU/CASCADE,102.0,109.0,,,,,,,,,,,,,,,,,,,,,,,,,109.0,109.0,,,Agoda.com,102.0,306.0,True,False,2026-12-01 03:27 UTC
+The Oxford Seattle,g60878-d11925816,47.61094,-122.34178,BELLTOWN,112.0,,,,,,,,,,,,,,,,,,,,,,,,,,,106.0,,,Vio.com,106.0,318.0,True,False,2026-12-01 03:26 UTC
+Belltown Inn,g60878-d1101223,47.614693,-122.34509,BELLTOWN,107.0,122.0,,,,,,,,,119.0,,,,,,,,,,,,,,,,116.0,,,,Agoda.com,107.0,321.0,True,False,2026-12-01 03:24 UTC
+"Staypineapple, Hotel FIVE, Downtown Seattle",g60878-d124048,47.61555,-122.34189,SLU/CASCADE,110.0,120.0,,,,,,,,,,,,,,,,,,,,,,161.0,,,122.0,,,,Agoda.com,110.0,330.0,True,False,2026-12-01 03:26 UTC
+EVEN Hotel Seattle Downtown - Lake Union by IHG,g60878-d13668258,47.624397,-122.33455,SLU/CASCADE,129.0,129.0,,,,,,,,,,128.0,,,,,,,,,,,,,,,128.0,111.0,,,Vio.com,111.0,333.0,True,False,2026-12-01 03:26 UTC
+The Paramount Hotel,g60878-d112429,47.613182,-122.33348,DOWNTOWN COMMERCIAL,112.0,125.0,,,,,,,,,,,,,,,,116.0,,,,,,,,,136.0,,,,Agoda.com,112.0,336.0,True,True,2026-12-01 03:24 UTC
+Crowne Plaza Seattle-downtown By IHG,g60878-d100527,47.608208,-122.332115,DOWNTOWN COMMERCIAL,113.0,113.0,,,,,,,,,,129.0,,,,,,,,,,,,,,,129.0,,,,Booking.com,113.0,339.0,True,True,2026-12-01 03:24 UTC
+Holiday Inn Express & Suites Seattle Downtown - Lake Union by IHG,g60878-d223219,47.62026,-122.342735,SLU/CASCADE,114.0,114.0,,,,,,,,,,114.0,,,,,,,,,,,,,,,114.0,,,,IHG,114.0,342.0,True,False,2026-12-01 03:25 UTC
+"Staypineapple, University Inn, University District",g60878-d100581,47.658165,-122.317474,UNIVERSITY,115.0,165.0,,,,,,,,,,,,,,,,,,,,,,173.0,,,129.0,,,,Agoda.com,115.0,345.0,True,True,2026-12-01 03:29 UTC
+Ballard Inn,g60878-d2296122,47.666565,-122.3832,BALLARD SOUTH,115.0,156.0,,,,,,,,,,,,,,,,,,,,,,,,,116.0,,,,Agoda.com,115.0,345.0,True,False,2026-12-01 03:28 UTC
+Hotel Max,g60878-d100587,47.61429,-122.33672,SLU/CASCADE,126.0,126.0,,,,,,,,,,,,,,,,,,,,,,,,,118.0,,,,Trip.com,118.0,354.0,True,False,2026-12-01 03:24 UTC
+Warwick Seattle,g60878-d100505,47.614014,-122.340836,SLU/CASCADE,119.0,148.0,,,,,,,,,,,,,,,,,199.0,,,,,,,,,125.0,,,Agoda.com,119.0,357.0,True,False,2026-12-01 03:25 UTC
+SpringHill Suites by Marriott Seattle Downtown/South Lake Union,g60878-d115754,47.617813,-122.32982,SLU/CASCADE,121.0,121.0,,,,,,,,,,,,,,,,,,,,,124.0,,,,124.0,121.0,,,Booking.com,121.0,363.0,True,False,2026-12-01 03:28 UTC
+Hampton Inn & Suites by Hilton Seattle/Northgate,g60878-d10627376,47.699257,-122.32814,NORTHGATE,122.0,122.0,,,,,,,122.0,,,,,,,,,,,,,,,,,,122.0,,,,Booking.com,122.0,366.0,True,True,2026-12-01 03:26 UTC
+STAYOO SUITES - Seattle Secret Garden,g60878-d34714095,47.648422,-122.35703,QUEEN ANNE,123.0,141.0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Agoda.com,123.0,369.0,True,True,2026-12-01 03:29 UTC
+"Astra Hotel, Seattle, a Tribute Portfolio Hotel",g60878-d23869561,47.62107,-122.3369,SLU/CASCADE,124.0,124.0,,,,,,,,,,,,,,,,,,,,,,,,127.0,124.0,124.0,,,Booking.com,124.0,372.0,True,False,2026-12-01 03:27 UTC
+Moxy Seattle Downtown,g60878-d12864775,47.62338,-122.33623,SLU/CASCADE,124.0,124.0,,,,,,,,,,,,,,,126.0,,,,,,,,,,126.0,127.0,,,Booking.com,124.0,372.0,True,False,2026-12-01 03:28 UTC
+The Boylston Hotel Capitol Hill,g60878-d34247123,47.614788,-122.32376,CAPITOL HILL,,126.0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Booking.com,126.0,378.0,True,True,2026-12-01 03:26 UTC
+Courtyard by Marriott Seattle Downtown/Lake Union,g60878-d223938,47.62744,-122.339806,QUEEN ANNE,127.0,127.0,,127.0,,,,,,,,,,,,,,,,,,,,,,,127.0,,,,Courtyard,127.0,381.0,True,True,2026-12-01 03:27 UTC
+"Staypineapple, Watertown, University District",g60878-d252350,47.65941,-122.31758,UNIVERSITY,135.0,186.0,,,,,,,,,,,,,,,,,,,,,,201.0,,,146.0,,,,Agoda.com,135.0,405.0,True,True,2026-12-01 03:29 UTC
+Hotel Sorrento,g60878-d100569,47.608994,-122.32684,FIRST HILL,153.0,153.0,,,,,,,,,,,,,,,,,153.0,,,,,,,,174.0,135.0,,,Vio.com,135.0,405.0,True,False,2026-12-01 03:25 UTC
+Mediterranean Inn,g60878-d258824,47.623116,-122.356865,QUEEN ANNE,136.0,168.0,,,,,,,,,164.0,,,,,,,,,,,,,,,,159.0,141.0,,,Agoda.com,136.0,408.0,True,True,2026-12-01 03:24 UTC
+Staybridge Suites Seattle Downtown - Lake Union by IHG,g60878-d13428699,47.62405,-122.334564,SLU/CASCADE,138.0,138.0,,,,,,,,,,138.0,,,,,,,,,,,,,,,138.0,,,,IHG,138.0,414.0,True,False,2026-12-01 03:27 UTC
+The Alexis Royal Sonesta Hotel Seattle,g60878-d112412,47.60481,-122.33685,DOWNTOWN COMMERCIAL,164.0,164.0,,,,,,,,,,,,,,,,,,,,,,,,,139.0,,,,Trip.com,139.0,417.0,True,True,2026-12-01 03:26 UTC
+Element by Marriott Seattle Downtown,g60878-d33228406,47.624958,-122.34457,SLU/CASCADE,139.0,139.0,,,,143.0,,,,,,,,,,,,,,,,,,,,,139.0,,,,Booking.com,139.0,417.0,True,False,2026-12-01 03:28 UTC
+Residence Inn by Marriott Seattle The District at Northgate,g60878-d32978172,47.70631,-122.32799,NORTHGATE,141.0,141.0,,,,,,,,,,,,,,,,,,,141.0,,,,,,166.0,,,,Residence Inn,141.0,423.0,True,True,2026-12-01 03:28 UTC
+Silver Cloud Hotel - Seattle Lake Union,g60878-d123022,47.629826,-122.32897,SLU/CASCADE,142.0,142.0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Booking.com,142.0,426.0,True,False,2026-12-01 03:24 UTC
+Residence Inn by Marriott Seattle University District,g60878-d7911232,47.66161,-122.31569,UNIVERSITY,146.0,146.0,,,,,,,,,,,,,,,,,,,149.0,,,,,,179.0,,,,Booking.com,146.0,438.0,True,True,2026-12-01 03:28 UTC
+Level Seattle - South Lake Union,g60878-d23934771,47.61887,-122.335434,SLU/CASCADE,152.0,239.0,,,,,,,,,,,,,,,,,,,,,,,,,216.0,183.0,,,Agoda.com,152.0,456.0,True,False,2026-12-01 03:28 UTC
+Hampton Inn & Suites Seattle-Downtown,g60878-d123036,47.6261,-122.34691,QUEEN ANNE,153.0,153.0,,,,,,,153.0,,,,,,,,,,,,,,,,,,153.0,,,,Booking.com,153.0,459.0,True,True,2026-12-01 03:25 UTC
+"Staypineapple, The Maxwell Hotel, Seattle Center",g60878-d1723585,47.62557,-122.350815,QUEEN ANNE,154.0,167.0,,,,,,,,,,,,,,,,,,,,,,188.0,,,180.0,,,,Agoda.com,154.0,462.0,True,True,2026-12-01 03:24 UTC
+"The Charter Hotel Seattle, Curio Collection By Hilton",g60878-d13998848,47.61089,-122.34022,DOWNTOWN COMMERCIAL,155.0,184.0,,,184.0,,,,,,,,,,,,,,,,,,,,,,180.0,191.0,,,Agoda.com,155.0,465.0,True,True,2026-12-01 03:26 UTC
+Homewood Suites By Hilton Seattle Downtown,g60878-d123003,47.62033,-122.359505,QUEEN ANNE,158.0,167.0,,,,,,,,167.0,,,,,,,,,,,,,,,,,167.0,,,,Agoda.com,158.0,474.0,True,True,2026-12-01 03:27 UTC
+Kimpton Hotel Vintage Seattle by IHG,g60878-d100585,47.607685,-122.33242,DOWNTOWN COMMERCIAL,160.0,160.0,,,,,,,,,,,160.0,,,,,,,,,,,,,,165.0,,,,Kimpton,160.0,480.0,True,True,2026-12-01 03:27 UTC
+Silver Cloud Hotel - Seattle Broadway,g60878-d281658,47.61157,-122.32065,CAPITOL HILL,162.0,162.0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Booking.com,162.0,486.0,True,True,2026-12-01 03:24 UTC
+"The Sound Hotel Seattle Belltown, Tapestry Collection By Hilton",g60878-d15308718,47.614384,-122.34193,SLU/CASCADE,162.0,167.0,,,,,,,,,,,,,,,,,,,,,,,167.0,,166.0,,,,Agoda.com,162.0,486.0,True,False,2026-12-01 03:26 UTC
+Staybridge Suites Seattle - Fremont by IHG,g60878-d6610266,47.654804,-122.346794,FREMONT,162.0,162.0,,,,,,,,,,162.0,,,,,,,,,,,,,,,162.0,,,,IHG,162.0,486.0,True,False,2026-12-01 03:27 UTC
+Renaissance Seattle Hotel,g60878-d100554,47.606636,-122.33075,DOWNTOWN COMMERCIAL,166.0,166.0,,,,,,,,,,,,,,,,,,170.0,,,,,,,166.0,166.0,,,Booking.com,166.0,498.0,True,True,2026-12-01 03:25 UTC
+Hotel Ändra Seattle MGallery Hotel Collection,g60878-d100565,47.613396,-122.34012,SLU/CASCADE,168.0,168.0,,,,,,,,,,,,,,168.0,,,,,,,,,,,175.0,,,,Booking.com,168.0,504.0,True,False,2026-12-01 03:25 UTC
+"Hotel Theodore Seattle Downtown, Tapestry by Hilton",g60878-d100589,47.612385,-122.334335,DOWNTOWN COMMERCIAL,194.0,194.0,,,,,,,,195.0,,,,,,,,,,,,,,,,,191.0,170.0,,,Vio.com,170.0,510.0,True,True,2026-12-01 03:27 UTC
+The State Hotel,g60878-d15458320,47.609417,-122.33935,DOWNTOWN COMMERCIAL,201.0,205.0,,,,,,,,,,,,,,,,,,,,,,,,,177.0,,,,Trip.com,177.0,531.0,True,True,2026-12-01 03:27 UTC
+W Seattle,g60878-d100586,47.607517,-122.33371,DOWNTOWN COMMERCIAL,178.0,179.0,,,,,,,,,,,,,,,,,,,,,,,,,179.0,183.0,,182.0,Agoda.com,178.0,534.0,True,True,2026-12-01 03:27 UTC
+Arctic Club Hotel,g60878-d677260,47.60373,-122.33182,DOWNTOWN COMMERCIAL,184.0,184.0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Booking.com,184.0,552.0,True,True,2026-12-01 03:26 UTC
+Grand Hyatt Seattle,g60878-d224783,47.61275,-122.33345,DOWNTOWN COMMERCIAL,195.0,195.0,,,,,,,,,,,,,,,,,,,,,,,,,223.0,,,,Booking.com,195.0,585.0,True,True,2026-12-01 03:26 UTC
+Hyatt Regency Seattle,g60878-d15337161,47.614403,-122.334015,SLU/CASCADE,200.0,201.0,,,,,,,,,,,,,,,,,,,,,,,,,201.0,,,,Agoda.com,200.0,600.0,True,False,2026-12-01 03:25 UTC
+Moore Hotel,g60878-d100544,47.611664,-122.34131,BELLTOWN,201.0,201.0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Booking.com,201.0,603.0,False,False,2026-12-01 03:28 UTC
+Hyatt House Seattle/downtown,g60878-d7736527,47.620052,-122.34791,SLU/CASCADE,201.0,201.0,,,,,,,,,,,,,,,,,,,,,,,,,201.0,,,,Booking.com,201.0,603.0,False,False,2026-12-01 03:27 UTC
+Residence Inn by Marriott Seattle Downtown/Convention Center,g60878-d12970371,47.615494,-122.332954,SLU/CASCADE,208.0,203.0,,,,,,,,,,,,,,,,,,,208.0,,,,,,203.0,,,,Booking.com,203.0,609.0,False,False,2026-12-01 03:26 UTC
+The Westin Seattle,g60878-d100570,47.613194,-122.33774,SLU/CASCADE,214.0,214.0,,,,,,,,,,,,,,,,,,,,,,,,,218.0,218.0,218.0,,Booking.com,214.0,642.0,False,False,2026-12-01 03:25 UTC
+Seattle Marriott Waterfront,g60878-d268228,47.61087,-122.3473,BELLTOWN,221.0,221.0,,,,,,,,,,,,225.0,,,,,,,,,,,,,221.0,,,,Booking.com,221.0,663.0,False,False,2026-12-01 03:26 UTC
+Inn at the Market,g60878-d100507,47.609783,-122.34153,DOWNTOWN COMMERCIAL,224.0,262.0,,,,,,,,,,,,,,,,236.0,,,,,,,,,264.0,,,,Agoda.com,224.0,672.0,False,True,2026-12-01 03:24 UTC
+Hyatt At Olive 8,g60878-d1200603,47.6138,-122.33418,DOWNTOWN COMMERCIAL,224.0,225.0,,,,,,,,,,,,,,,,,,,,,,,,,225.0,,,,Agoda.com,224.0,672.0,False,True,2026-12-01 03:27 UTC
+Sheraton Grand Seattle,g60878-d100562,47.61039,-122.33344,DOWNTOWN COMMERCIAL,226.0,226.0,,,,,,,,,,,,,,,,,,,,231.0,,,,,244.0,231.0,,,Booking.com,226.0,678.0,False,True,2026-12-01 03:25 UTC
+Embassy Suites by Hilton Seattle Downtown Pioneer Square,g60878-d13142954,47.59808,-122.33093,PIONEER SQUARE,229.0,232.0,,,,,232.0,,,,,,,,,,,,,,,,,,,,231.0,,,,Agoda.com,229.0,687.0,False,False,2026-12-01 03:24 UTC
+Silver Cloud Hotel - Seattle Stadium,g60878-d582371,47.592674,-122.33404,PIONEER SQUARE,246.0,246.0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Booking.com,246.0,738.0,False,False,2026-12-01 03:24 UTC
+Hotel 1000 - The Unbound Collection by Hyatt,g60878-d613399,47.605087,-122.33609,DOWNTOWN COMMERCIAL,260.0,265.0,,,,,,,,,,,,,,,,,,,,,,,,,265.0,,,,Agoda.com,260.0,780.0,False,True,2026-12-01 03:30 UTC
+Fairmont Olympic Hotel - Seattle,g60878-d281828,47.608013,-122.33387,DOWNTOWN COMMERCIAL,264.0,270.0,,,,,,,,,,,,,,,,,,,,,,,,,264.0,,,,Agoda.com,264.0,792.0,False,True,2026-12-01 03:25 UTC
+Lotte Hotel Seattle,g60878-d21059395,47.60521,-122.330795,DOWNTOWN COMMERCIAL,319.0,313.0,,,,,,,,,,,,,,,,,,,,,,,,,405.0,,,,Booking.com,313.0,939.0,False,True,2026-12-01 03:28 UTC
+Four Seasons Hotel Seattle,g60878-d1152288,47.60768,-122.3393,DOWNTOWN COMMERCIAL,503.0,492.0,,,,,,492.0,,,,,,,,,,,,,,,,,,,492.0,455.0,,,Vio.com,455.0,1365.0,False,True,2026-12-01 03:29 UTC
+The Edgewater Hotel,g60878-d100567,47.61237,-122.352516,BELLTOWN,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,False,
+"Thompson Seattle, by Hyatt",g60878-d10031096,47.610577,-122.3412,BELLTOWN,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,False,
+Hotel Ballard,g60878-d4090071,47.666206,-122.38254,BALLARD SOUTH,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,False,
+Quest Travels,g60878-d34391863,47.613518,-122.345215,BELLTOWN,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,False,

@@ -379,7 +379,26 @@ if __name__ == "__main__":
           .head(10).to_string(index=False))
     print("cheapest:", meta["cheapest_in_budget"])
     print("cheapest outside top 5:", meta["cheapest_in_budget_outside_top5"])
-    last_table.to_csv(out_dir / "t4_hotels.csv", index=False)
+
+    # live only re-prices LIVE_LIMIT, so the csv comes from a cached run over every hotel
+    t0 = time.time()
+    found, meta = search(check_in, 3, 2, 200, live=False)
+    hotels = load_hotels(live=False)
+    # keep unpriced hotels too, they still count toward the 50+ with coordinates
+    full = hotels[["hotel", "hotel_key", "lat", "lon", "neighbourhood"]].merge(
+        last_table.drop(columns=["hotel", "lat", "lon", "neighbourhood"]), on="hotel_key", how="left")
+    full["in_top5_incident_area"] = full["neighbourhood"].isin(meta["top5_incident_areas"])
+    full = full.sort_values("cheapest_price", na_position="last").reset_index(drop=True)
+    n_coords = int(full[["lat", "lon"]].notna().all(axis=1).sum())
+    n_priced = int(full["cheapest_price"].notna().sum())
+    print(f"\n[t4] full search took {time.time() - t0:.0f}s: {n_coords} hotels with coordinates, "
+          f"{n_priced} with prices, {meta['n_in_budget']} under $200")
+    assert n_coords >= MIN_HOTELS, f"only {n_coords} hotels with coordinates, spec wants {MIN_HOTELS}+"
+    print(f"[t4] top 5 for month {check_in.month}"
+          f"{' (STUB)' if meta['top5_from_stub'] else ''}: {meta['top5_incident_areas']}")
+    print("cheapest:", meta["cheapest_in_budget"])
+    print("cheapest outside top 5:", meta["cheapest_in_budget_outside_top5"])
+    full.to_csv(out_dir / "t4_hotels.csv", index=False)
 
     frames = []
     for name in ["Inn at the Market", "paramount"]:
