@@ -14,6 +14,8 @@ from pathlib import Path
 import requests
 from dotenv import load_dotenv
 
+from common.search_mode import CACHE_ONLY, CacheMiss, current_mode
+
 load_dotenv()
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -115,6 +117,13 @@ def chat(system, user, provider="groq", use_cache=True):
     if use_cache and READ_CACHE and path.exists():
         stats["cache_hits"] += 1
         return json.loads(path.read_text(encoding="utf-8"))["reply"]
+
+    if current_mode() == CACHE_ONLY:
+        if provider == "groq":
+            backup = PROVIDERS["openrouter"]["model"]
+            if use_cache and READ_CACHE and _cache_path("openrouter", backup, system, user).exists():
+                return chat(system, user, provider="openrouter", use_cache=use_cache)
+        raise CacheMiss("No cached model reply is available for this message.")
 
     _throttle(provider)
     stats["api_calls"] += 1

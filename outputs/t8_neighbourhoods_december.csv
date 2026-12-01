@@ -1,0 +1,6 @@
+rank,neighbourhood,avg_incidents,attractions,hotel_count,priced_hotels,hotels_in_budget,median_price,score,hotel_price_basis,hotel_check_in,hotel_check_out,hotel_nights,hotel_guests,nightly_budget_usd
+1,QUEEN ANNE,329.33,39,12,11,11,87.0,0.6145,cached reference stay,2026-12-27,2026-12-30,3,2,150.0
+2,SLU/CASCADE,240.67,28,21,20,16,109.5,0.6089,cached reference stay,2026-12-27,2026-12-30,3,2,150.0
+3,DOWNTOWN COMMERCIAL,263.67,31,22,22,11,104.0,0.5531,cached reference stay,2026-12-27,2026-12-30,3,2,150.0
+4,MADRONA/LESCHI,78.67,31,0,0,0,,0.4707,cached reference stay,2026-12-27,2026-12-30,3,2,150.0
+5,MAGNOLIA,85.33,31,0,0,0,,0.4657,cached reference stay,2026-12-27,2026-12-30,3,2,150.0

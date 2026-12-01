@@ -38,3 +38,4 @@ urllib3==2.8.0
 websockets==17.4
 tabulate==0.10.0
 pyspark==3.5.3
+streamlit==1.67.0

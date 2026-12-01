@@ -1,0 +1,6 @@
+rank,neighbourhood,avg_incidents,attractions,hotel_count,priced_hotels,hotels_in_budget,median_price,score,hotel_price_basis,hotel_check_in,hotel_check_out,hotel_nights,hotel_guests,nightly_budget_usd
+1,MAGNOLIA,91.67,31,0,0,0,,0.4774,cached reference stay,2027-07-15,2027-07-18,3,2,150.0
+2,MADRONA/LESCHI,100.67,31,0,0,0,,0.4722,cached reference stay,2027-07-15,2027-07-18,3,2,150.0
+3,QUEEN ANNE,332.33,39,12,12,0,,0.4104,cached reference stay,2027-07-15,2027-07-18,3,2,150.0
+4,MOUNT BAKER,107.67,23,0,0,0,,0.3964,cached reference stay,2027-07-15,2027-07-18,3,2,150.0
+5,SANDPOINT,142.67,23,0,0,0,,0.3762,cached reference stay,2027-07-15,2027-07-18,3,2,150.0
