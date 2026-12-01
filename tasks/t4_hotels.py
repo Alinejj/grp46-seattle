@@ -10,12 +10,16 @@ import importlib
 import math
 import os
 import re
+import time
 from datetime import date, timedelta
+from functools import partial
 
 import pandas as pd
 from dotenv import load_dotenv
 
 from common import cache, geo
+from common.perf import stage, timed
+from common.search_mode import CACHE_ONLY, CACHE_PREFERRED, LIVE_REFRESH, CacheMiss
 
 BASE_URL = "https://data.xotelo.com/api"
 LOCATION_KEY = "g60878"          # tripadvisor's id for seattle
@@ -25,6 +29,9 @@ MIN_HOTELS = 50
 MAX_PAGES = 10                   # list has ~300 hotels, never need more than this
 MAX_DAYS_AHEAD = 330             # xotelo has nothing past about 11 months
 LIVE_LIMIT = 20                  # live search re-prices this many, keeps the demo around a minute
+CHAT_SEARCH_SECONDS = 25
+CHAT_REQUEST_TIMEOUT = 5
+CHAT_NEW_RATE_LIMIT = 8
 SERPAPI_URL = "https://serpapi.com/search.json"
 DOWN_WARNING = "Xotelo isn't answering, showing cached prices"
 
@@ -65,12 +72,17 @@ def _parse_list(page):
 
 
 # page through xotelo's seattle list until we have enough hotels with coordinates
+@timed("hotel.catalogue")
 def load_hotels(live=True):
+    return _load_hotels(partial(cache.get_json, live=live))
+
+
+def _load_hotels(fetch):
     rows, retrieved = [], []
     for page_no in range(MAX_PAGES):
         params = {"location_key": LOCATION_KEY, "limit": PAGE_SIZE, "offset": page_no * PAGE_SIZE}
         try:
-            out = cache.get_json("xotelo", f"{BASE_URL}/list", params, live=live)
+            out = fetch("xotelo", f"{BASE_URL}/list", params)
         except RuntimeError as err:
             print(f"[t4] couldn't get hotel list page {page_no}: {err}")
             break
@@ -123,15 +135,21 @@ def _empty_rates(hotel_key, check_in, check_out, nights, why, meta=None):
     }
 
 
-# every site's nightly rate for one hotel and stay, plus the cheapest one
-# xotelo does take guests, as `adults` (4 adults left only 1 site vs 4 sites for 1 adult)
-# so guests is an optional extra on the end, only sent when given
-def get_rates(hotel_key, check_in, nights, live=True, refresh=False, guests=None):
-    check_in, nights = _check_dates(check_in, nights)
-    check_out = check_in + timedelta(days=nights)
+def _rate_params(hotel_key, check_in, check_out, guests):
     params = {"hotel_key": hotel_key, "chk_in": check_in.isoformat(), "chk_out": check_out.isoformat()}
     if guests:
         params["adults"] = int(guests)
+    return params
+
+
+# every site's nightly rate for one hotel and stay, plus the cheapest one
+# xotelo does take guests, as `adults` (4 adults left only 1 site vs 4 sites for 1 adult)
+# so guests is an optional extra on the end, only sent when given
+@timed("hotel.rates")
+def get_rates(hotel_key, check_in, nights, live=True, refresh=False, guests=None):
+    check_in, nights = _check_dates(check_in, nights)
+    check_out = check_in + timedelta(days=nights)
+    params = _rate_params(hotel_key, check_in, check_out, guests)
 
     try:
         out = cache.get_json("xotelo", f"{BASE_URL}/rates", params, live=live, refresh=refresh)
@@ -141,7 +159,10 @@ def get_rates(hotel_key, check_in, nights, live=True, refresh=False, guests=None
     except RuntimeError as err:
         print(f"[t4] no rates for {hotel_key}: {err}")
         return _empty_rates(hotel_key, check_in, check_out, nights, "xotelo unreachable and nothing cached")
+    return _parse_rates(hotel_key, check_in, check_out, nights, out)
 
+
+def _parse_rates(hotel_key, check_in, check_out, nights, out):
     meta = out["_meta"]
     if out.get("error"):
         return _empty_rates(hotel_key, check_in, check_out, nights, f"xotelo error: {out['error']}", meta)
@@ -220,7 +241,8 @@ def _pick(df):
 
 
 # google hotels through serpapi, only when xotelo is down and we've got nothing cached
-def _serpapi_rates(check_in, check_out, guests):
+@timed("hotel.fallback_rates")
+def _serpapi_rates(check_in, check_out, guests, fetch=None):
     load_dotenv()
     key = os.getenv("SERPAPI_KEY")
     if not key:
@@ -229,7 +251,7 @@ def _serpapi_rates(check_in, check_out, guests):
               "check_out_date": str(check_out), "adults": int(guests or 1), "currency": "USD",
               "gl": "us", "hl": "en", "api_key": key}     # api_key is dropped from the cache file by cache.py
     try:
-        out = cache.get_json("serpapi", SERPAPI_URL, params)
+        out = (fetch or cache.get_json)("serpapi", SERPAPI_URL, params)
     except RuntimeError as err:
         print(f"[t4] serpapi failed too: {err}")
         return None, None
@@ -256,20 +278,96 @@ def _serpapi_rates(check_in, check_out, guests):
     return pd.DataFrame(hotels), rates
 
 
+def _interactive_fetch(mode, deadline, service, url, params, refresh=False):
+    remaining = deadline - time.monotonic() - cache.MIN_GAP_SECONDS
+    if mode == CACHE_ONLY or remaining <= 0:
+        saved = cache.get_cached_json(service, url, params)
+        if saved is None:
+            raise CacheMiss(f"No cached {service} response is available.")
+        return saved
+    # allow time for both connection and read timeouts
+    return cache.get_json_once(service, url, params, timeout=min(CHAT_REQUEST_TIMEOUT, remaining / 2), refresh=refresh)
+
+
+@timed("hotel.interactive_rates")
+def _interactive_rates(keys, check_in, check_out, nights, guests, max_price, mode, deadline, anchor_key):
+    url = f"{BASE_URL}/rates"
+    queries = {key: _rate_params(key, check_in, check_out, guests) for key in keys}
+    rates = {}
+    for key, params in queries.items():
+        saved = cache.get_cached_json("xotelo", url, params)
+        if saved is not None:
+            rates[key] = _parse_rates(key, check_in, check_out, nights, saved)
+
+    if mode == CACHE_ONLY:
+        return rates
+    has_match = any(key != anchor_key and row["rates"] and row["cheapest_price"] <= max_price
+                    for key, row in rates.items())
+    if mode == CACHE_PREFERRED and has_match:
+        return rates
+
+    refresh = mode == LIVE_REFRESH
+    candidates = list(queries) if refresh else [key for key in queries if key not in rates]
+    for key in candidates[:LIVE_LIMIT if refresh else CHAT_NEW_RATE_LIMIT]:
+        if time.monotonic() + cache.MIN_GAP_SECONDS >= deadline:
+            break
+        try:
+            with stage("hotel.rates"):
+                out = _interactive_fetch(mode, deadline, "xotelo", url, queries[key], refresh=refresh)
+        except RuntimeError:
+            rates[key] = _empty_rates(key, check_in, check_out, nights, "xotelo unreachable and nothing cached")
+            continue
+        rates[key] = _parse_rates(key, check_in, check_out, nights, out)
+    return rates
+
+
 # hotels under max_price a night for the stay, cheapest first, plus a meta dict about the prices
 def search(check_in, nights, guests, max_price, live=True):
+    found, meta, _ = _search(check_in, nights, guests, max_price, live)
+    return found, meta
+
+
+def search_for_chat(check_in, nights, guests, max_price, mode=CACHE_PREFERRED):
+    """return rates metadata and the catalogue for a bounded interactive search"""
+    return _search(check_in, nights, guests, max_price, live=False, mode=mode)
+
+
+def nearby_for_chat(hotel_name, check_in, nights, guests, mode=CACHE_PREFERRED, km=2):
+    """price nearby alternatives without using another chat turn's search results"""
+    found, meta, _ = _search(check_in, nights, guests, None, live=False, mode=mode, hotel_name=hotel_name, km=km)
+    return found, meta
+
+
+def _search(check_in, nights, guests, max_price, live, mode=None, hotel_name=None, km=2):
     global last_table, last_meta
     check_in, nights = _check_dates(check_in, nights)
     check_out = check_in + timedelta(days=nights)
     max_price = math.inf if max_price is None else float(max_price)
 
-    hotels = load_hotels(live=live)
-    if live and not hotels.empty:
-        hotels = hotels.head(LIVE_LIMIT)
-    rates = {}
-    for key in hotels.get("hotel_key", []):
-        # live re-prices the first 20, otherwise reuse whatever's cached and only fetch the gaps
-        rates[key] = get_rates(key, check_in, nights, live=live, refresh=live, guests=guests)
+    anchor = None
+    if mode is None:
+        catalogue = load_hotels(live=live)
+        hotels = catalogue.head(LIVE_LIMIT) if live else catalogue
+        rates = {key: get_rates(key, check_in, nights, live=live, refresh=live, guests=guests)
+                 for key in hotels.get("hotel_key", [])}
+    else:
+        deadline = time.monotonic() + CHAT_SEARCH_SECONDS
+        fetch = partial(_interactive_fetch, mode, deadline)
+        with stage("hotel.catalogue"):
+            catalogue = hotels = _load_hotels(fetch)
+        if hotel_name:
+            if catalogue.empty:
+                if mode == CACHE_ONLY:
+                    raise CacheMiss("No cached hotel catalogue is available.")
+                raise ValueError("The hotel catalogue is unavailable.")
+            anchor = _match_hotel(hotel_name, catalogue)
+            within = [round(geo.haversine_km(anchor.lat, anchor.lon, h.lat, h.lon), 2) <= km
+                      for h in catalogue.itertuples(index=False)]
+            hotels = catalogue.loc[within]
+        anchor_key = anchor["hotel_key"] if anchor is not None else None
+        rates = _interactive_rates(hotels.get("hotel_key", []), check_in, check_out, nights, guests,
+                                   max_price, mode, deadline, anchor_key)
+        catalogue_size = len(hotels)
 
     got = [r for r in rates.values() if r["rates"]]
     failed = [r for r in rates.values() if r["note"] == "xotelo unreachable and nothing cached"]
@@ -278,11 +376,16 @@ def search(check_in, nights, guests, max_price, live=True):
     warning = DOWN_WARNING if xotelo_down else None
 
     source = "live" if any(r["source"] == "live" for r in got) else "cached"
-    if not got:
-        s_hotels, s_rates = _serpapi_rates(check_in, check_out, guests)
+    if not got and mode != CACHE_ONLY:
+        s_hotels, s_rates = (_serpapi_rates(check_in, check_out, guests) if mode is None
+                              else _serpapi_rates(check_in, check_out, guests, fetch))
         if s_rates:
             hotels, rates, got, source = s_hotels, s_rates, list(s_rates.values()), "serpapi"
-            warning = "Xotelo isn't answering and nothing is cached, showing Google Hotels prices via SerpApi"
+            if mode is not None:
+                catalogue = hotels
+                warning = "This search found no Xotelo quotes. Showing Google Hotels rates via SerpApi."
+            else:
+                warning = "Xotelo isn't answering and nothing is cached, showing Google Hotels prices via SerpApi"
         elif xotelo_down:
             warning = "Xotelo isn't answering and no prices are cached for these dates"
 
@@ -306,9 +409,26 @@ def search(check_in, nights, guests, max_price, live=True):
         # xotelo prices for the guest count we send, so no per-room caveat needed
         "per_room_note": None if guests else "prices are per room, guest count wasn't given",
     }
+    if mode is not None:
+        if mode == CACHE_ONLY:
+            if got:
+                warning = None
+            elif catalogue.empty:
+                warning = "No cached hotel catalogue is available. Choose Live refresh to look up this stay."
+            else:
+                warning = "No cached hotel rates match this stay. Choose Live refresh to look up these dates."
+        meta.update(search_mode=mode, catalogue_size=catalogue_size, warning=warning)
+        for price_source in ("live", "cached"):
+            times = [row["retrieved_at"] for row in got if row["source"] == price_source]
+            if times:
+                when, age = cache.cache_age(min(times))
+                meta[f"{price_source}_retrieved_at"] = when
+                if price_source == "cached":
+                    meta["cached_age_hours"] = age
     if warning:
         print(f"[t4] {warning}")
-    last_table, last_meta = table, meta
+    if mode is None:
+        last_table, last_meta = table, meta
 
     # keep per hotel price details available without adding columns to the search table
     result = in_budget.reset_index(drop=True)
@@ -322,7 +442,15 @@ def search(check_in, nights, guests, max_price, live=True):
         }
         for key in result.get("hotel_key", [])
     }
-    return result, meta
+    if anchor is not None:
+        anchor_key = anchor["hotel_key"]
+        own = rates.get(anchor_key, {})
+        meta.update(matched_hotel=anchor["hotel"], matched_hotel_key=anchor_key,
+                    matched_neighbourhood=anchor["neighbourhood"], matched_cheapest_price=own.get("cheapest_price"),
+                    radius_km=km)
+        if not result.empty:
+            result = _nearby_from_location(result, anchor_key, anchor.lat, anchor.lon, km)
+    return result, meta, catalogue
 
 
 # other hotels within km of this one, cheapest first, using the latest search prices
@@ -336,8 +464,11 @@ def nearby(hotel_key, km=2):
     if here.empty:
         raise ValueError(f"don't know where hotel {hotel_key} is")
     lat, lon = here.iloc[0]["lat"], here.iloc[0]["lon"]
+    return _nearby_from_location(last_table, hotel_key, lat, lon, km)
 
-    others = last_table[last_table["hotel_key"] != hotel_key].copy()
+
+def _nearby_from_location(table, hotel_key, lat, lon, km):
+    others = table[table["hotel_key"] != hotel_key].copy()
     others["distance_km"] = [round(geo.haversine_km(lat, lon, a, b), 2) for a, b in zip(others["lat"], others["lon"])]
     others = others[others["distance_km"] <= km]
     cols = ["hotel", "hotel_key", "distance_km", "cheapest_price", "cheapest_site", "stay_total",

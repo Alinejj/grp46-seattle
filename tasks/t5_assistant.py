@@ -10,6 +10,8 @@ import re
 from datetime import date, timedelta
 
 from common.llm import chat, chat_json
+from common.perf import profile_request, stage, timed
+from common.search_mode import CACHE_ONLY, CACHE_PREFERRED, LIVE_REFRESH, CacheMiss, current_mode, use_mode
 from common.numcheck import check
 
 CITY = "Seattle"
@@ -67,6 +69,7 @@ EXTRACT_KEYS = ["intent", "city", "check_in", "nights", "guests",
 
 #  understanding the request 
 
+@timed("llm.extract_json")
 def extract(message, collected, today):
     user = (f"Collected so far: {json.dumps(collected)}\n"
             f'New message: "{message}"')
@@ -139,6 +142,7 @@ def clean(raw, today, message=""):
     return req, notes
 
 
+@profile_request("assistant.request")
 def respond(message, state=None, today=None):
     """One chat turn. Returns (reply, new_state, sources).
 
@@ -146,6 +150,13 @@ def respond(message, state=None, today=None):
     state["last_behaviour"] what this turn did: answer, follow_up, decline, help or error
     state["last_result"]    for answers: the tables shown and the number-check outcome
     """
+    preferences = state or {}
+    default_mode = LIVE_REFRESH if preferences.get("refresh_hotel_prices") else CACHE_PREFERRED
+    with use_mode(preferences.get("hotel_search_mode", default_mode)):
+        return _respond(message, state, today)
+
+
+def _respond(message, state, today):
     today = today or date.today()
     state = dict(state or {})
     state.pop("last_result", None)
@@ -153,6 +164,10 @@ def respond(message, state=None, today=None):
 
     try:
         raw = extract(message, collected, today)
+    except CacheMiss:
+        state["last_behaviour"] = "error"
+        return ("Cache only has no saved interpretation for this message. Switch to Cache preferred or Live refresh "
+                "and send it again.", state, [])
     except (ValueError, RuntimeError):
         state["last_behaviour"] = "error"
         return ("Sorry, I couldn't understand that. Could you rephrase it?", state, [])
@@ -205,8 +220,6 @@ def respond(message, state=None, today=None):
 
     state["pending"] = []
     state["last_behaviour"] = "answer"
-    if intent == "hotels" and state.get("refresh_hotel_prices"):
-        return answer(message, intent, {**merged, "refresh_hotel_prices": True}, state)
     return answer(message, intent, merged, state)
 
 
@@ -239,7 +252,16 @@ def _task(module, name):
 
 def _price_source(meta):
     if not meta.get("retrieved_at"):
-        return "Hotel prices: none available for these dates (Xotelo not answering, nothing cached)"
+        return "Hotel prices are unavailable for this stay."
+    provider = "Google Hotels via SerpApi" if meta.get("source") == "serpapi" else "Xotelo"
+    live_at, cached_at = meta.get("live_retrieved_at"), meta.get("cached_retrieved_at")
+    if live_at and cached_at:
+        return (f"{provider} quotes include live rates retrieved from {live_at} and cached rates retrieved from "
+                f"{cached_at} (oldest cached quote {meta['cached_age_hours']:.1f} hours old).")
+    if cached_at:
+        return f"{provider} cached rates, oldest retrieved at {cached_at} ({meta['cached_age_hours']:.1f} hours old)."
+    if live_at:
+        return f"{provider} live rates, oldest retrieved at {live_at}."
     when = meta["retrieved_at"]
     if meta.get("source") == "serpapi":
         return f"Hotel prices: Google Hotels via SerpApi (Xotelo unavailable), retrieved at {when}"
@@ -250,11 +272,31 @@ def _price_source(meta):
     return f"Hotel prices: Xotelo, cached copy retrieved at {when}{age_text}"
 
 
+def _price_notes(meta):
+    notes = [meta["warning"]] if meta.get("warning") else []
+    if meta.get("search_mode") and meta.get("source") == "serpapi":
+        notes.append(f"Compared quotes for {meta['n_hotels']} hotels returned by Google Hotels for this exact stay.")
+    elif meta.get("catalogue_size"):
+        notes.append(f"Compared quotes for {meta['n_hotels']} of {meta['catalogue_size']} catalogue hotels "
+                     "for this exact stay. Price rankings apply to the quotes found.")
+    return notes
+
+
+def _with_rate_status(hotels):
+    prices = hotels.attrs.get("price_details")
+    if hotels.empty or not prices:
+        return hotels
+    statuses = {key: price["price_source"] for key, price in prices.items()}
+    return hotels.assign(rate_status=hotels["hotel_key"].map(statuses))
+
+
+@timed("assistant.task")
 def run_task(intent, req):
     """Run the task code for one request. Returns (tables, sources, context, used_stub, warnings)."""
     used_stub = False
     warnings = []
     context = {"data_period": "2022-2024"}
+    mode = current_mode() or (LIVE_REFRESH if req.get("refresh_hotel_prices") else CACHE_PREFERRED)
 
     if intent == "outlook":
         fn, used_stub = _task("t2_outlook", "outlook")
@@ -264,24 +306,34 @@ def run_task(intent, req):
 
     elif intent == "hotels":
         fn, used_stub = _task("t4_hotels", "search")
-        hotels, meta = fn(req["check_in"], req["nights"], req["guests"], req["max_price_per_night"],
-                          live=bool(req.get("refresh_hotel_prices")))
-        tables = {"hotels_within_budget": hotels}
+        stay = (req["check_in"], req["nights"], req["guests"], req["max_price_per_night"])
+        if used_stub:
+            hotels, meta = fn(*stay, live=mode == LIVE_REFRESH)
+        else:
+            from tasks.t4_hotels import search_for_chat
+
+            hotels, meta, _ = search_for_chat(*stay, mode=mode)
+        tables = {"hotels_within_budget": _with_rate_status(hotels)}
         sources = [_price_source(meta), INCIDENT_SOURCE]
-        context.update(prices=meta)
+        context.update(prices={key: value for key, value in meta.items() if key not in ("age_hours", "cached_age_hours")})
         used_stub = used_stub or bool(meta.get("top5_from_stub"))
-        if meta.get("warning"):
-            warnings.append(meta["warning"])
+        warnings.extend(_price_notes(meta))
 
     elif intent == "nearby":
         fn, used_stub = _task("t4_hotels", "nearby_by_name")
-        hotels, meta = fn(req["hotel_name"], req["check_in"], req["nights"], req["guests"])
-        tables = {"hotels_within_2_km": hotels}
+        stay = (req["hotel_name"], req["check_in"], req["nights"], req["guests"])
+        if used_stub:
+            hotels, meta = fn(*stay)
+        else:
+            from tasks.t4_hotels import nearby_for_chat
+
+            hotels, meta = nearby_for_chat(*stay, mode=mode)
+        tables = {"hotels_within_2_km": _with_rate_status(hotels)}
         sources = [_price_source(meta)]
-        context.update(prices=meta, radius_km=2)
+        context.update(prices={key: value for key, value in meta.items() if key not in ("age_hours", "cached_age_hours")},
+                       radius_km=2)
         used_stub = used_stub or bool(meta.get("top5_from_stub"))
-        if meta.get("warning"):
-            warnings.append(meta["warning"])
+        warnings.extend(_price_notes(meta))
 
     elif intent == "best_month":
         fn, used_stub = _task("t6_best_months", "best_months")
@@ -307,6 +359,8 @@ def run_task(intent, req):
         context.update(top_attractions=10, top_neighbourhoods=5, hotel_radius_km=1)
         if not used_stub:
             meta = attractions.attrs.get("hotels", {})
+            if exact_stay:
+                warnings.extend(_price_notes(meta))
             if meta.get("n_priced_usd_hotels") and meta.get("retrieved_at"):
                 basis = "requested stay" if exact_stay else "reference stay"
                 dates = f"{meta['check_in']} to {meta['check_out']} for {meta['guests']} guests"
@@ -318,6 +372,8 @@ def run_task(intent, req):
     else:
         raise ValueError(f"unknown intent {intent}")
 
+    if used_stub and mode == CACHE_ONLY:
+        raise CacheMiss("The requested task has no real cached data available.")
     if used_stub:
         sources.insert(0, STUB_SOURCE)
     return tables, sources, context, used_stub, warnings
@@ -345,6 +401,9 @@ def answer(message, intent, req, state):
 
     try:
         tables, sources, context, used_stub, warnings = run_task(intent, req)
+    except CacheMiss as err:
+        state["last_result"] = {"intent": intent, "number_check": "no_results"}
+        return (f"{err} Choose Live refresh to look up fresh data.", state, [])
     except ValueError as err:                      # a teammate's function explains the problem: show it
         state["last_result"] = {"intent": intent, "number_check": "task_error", "error": str(err)[:300]}
         return (f"Sorry, I couldn't do that: {err}", state, [])
@@ -375,25 +434,36 @@ def answer(message, intent, req, state):
     user = f'Traveller\'s request: "{message}"\n\n{data}'
     if intent == "places":
         user += "\nWhen quoting a hotel rate, give the stay dates and identify a reference stay when used."
+    if intent in ("hotels", "nearby"):
+        user += "\nUse each row's rate status and describe price rankings within the quotes checked for this stay."
     reply, status, bad = None, "fail", []
+    cached_summary_missing = False
     try:
-        draft = chat(ANSWER_SYSTEM, user)
-        passed, bad = check(draft, sent_rows)
+        with stage("llm.answer"):
+            draft = chat(ANSWER_SYSTEM, user)
+        with stage("assistant.number_validation"):
+            passed, bad = check(draft, sent_rows)
         if passed:
             reply, status = draft, "pass"
         else:
             retry_user = (f"{user}\n\nYour previous answer used numbers that are not in the data: "
                           f"{', '.join(bad)}. Rewrite it using only numbers that appear in the data.")
-            draft = chat(ANSWER_SYSTEM, retry_user)
-            passed, bad = check(draft, sent_rows)
+            with stage("llm.answer_retry"):
+                draft = chat(ANSWER_SYSTEM, retry_user)
+            with stage("assistant.number_validation"):
+                passed, bad = check(draft, sent_rows)
             if passed:
                 reply, status = draft, "pass_after_retry"
+    except CacheMiss:
+        cached_summary_missing = True
     except Exception:                              # LLM unavailable: fall through to the table
         pass
 
     if reply is None:
-        reply = ("I couldn't write a summary where every number matched the data, "
-                 "so here are the results directly:\n\n" + _table_text(tables))
+        message = ("Cache only has no saved summary for these results. Here are the tables directly."
+                   if cached_summary_missing else
+                   "I couldn't write a summary where every number matched the data, so here are the results directly:")
+        reply = message + "\n\n" + _table_text(tables)
     if notice:
         reply = f"{notice}\n\n{reply}"             # service problems are always shown, never left to the LLM
 

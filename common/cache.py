@@ -12,6 +12,8 @@ from pathlib import Path
 
 import requests
 
+from common.search_mode import CACHE_ONLY, CacheMiss, current_mode
+
 ROOT = Path(__file__).resolve().parent.parent
 CACHE_DIR = ROOT / "cache"
 
@@ -53,14 +55,14 @@ def _throttle(service):
     _last_call_time[service] = time.time()
 
 
-def _fetch(service, url, params, headers):
+def _fetch(service, url, params, headers, timeout, retry):
     all_headers = {"User-Agent": USER_AGENT, **(headers or {})}
     for attempt in range(2):
         _throttle(service)
         stats["api_calls"] += 1
-        resp = requests.get(url, params=params, headers=all_headers, timeout=TIMEOUT_SECONDS)
+        resp = requests.get(url, params=params, headers=all_headers, timeout=timeout)
         # 429 and 5xx are usually just a hiccup, so try once more
-        if attempt == 0 and (resp.status_code == 429 or resp.status_code >= 500):
+        if retry and attempt == 0 and (resp.status_code == 429 or resp.status_code >= 500):
             print(f"[cache] {service} returned {resp.status_code}, retrying once")
             time.sleep(RETRY_WAIT_SECONDS)
             continue
@@ -82,15 +84,43 @@ def _with_meta(data, source, retrieved_at, stale=False):
 # if the api fails but we have an old copy, you get that with stale=True
 # headers are never saved, that's where keys usually live
 def get_json(service, url, params, live=True, headers=None, refresh=False):
-    path = _cache_path(service, url, params)
-    saved = json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+    return _get_json(service, url, params, headers, refresh, TIMEOUT_SECONDS, retry=True)
 
-    if saved is not None and not refresh:
-        stats["cache_hits"] += 1
-        return _with_meta(saved["data"], "cached", saved["retrieved_at"])
+
+def get_cached_json(service, url, params):
+    """read a saved response without calling the provider"""
+    saved = _read_saved(_cache_path(service, url, params))
+    return _cached_response(saved) if saved is not None else None
+
+
+def get_json_once(service, url, params, timeout, refresh=False):
+    """use the normal cache with one timed network attempt on a miss"""
+    return _get_json(service, url, params, None, refresh, timeout, retry=False)
+
+
+def _read_saved(path):
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return None
+
+
+def _cached_response(saved):
+    stats["cache_hits"] += 1
+    return _with_meta(saved["data"], "cached", saved["retrieved_at"])
+
+
+def _get_json(service, url, params, headers, refresh, timeout, retry):
+    path = _cache_path(service, url, params)
+    saved = _read_saved(path)
+    offline = current_mode() == CACHE_ONLY
+    if saved is not None and (not refresh or offline):
+        return _cached_response(saved)
+    if offline:
+        raise CacheMiss(f"No cached {service} response is available.")
 
     try:
-        data = _fetch(service, url, params, headers)
+        data = _fetch(service, url, params, headers, timeout, retry)
     except (requests.RequestException, ValueError) as err:
         # don't print the full error, it can have the url with our key in it
         status = getattr(getattr(err, "response", None), "status_code", None)

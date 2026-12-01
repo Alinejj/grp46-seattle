@@ -6,11 +6,14 @@ import pandas as pd
 import streamlit as st
 
 from common.cache import cache_age
+from common.perf import profile_request, stage, timed
+from common.search_mode import CACHE_ONLY, CACHE_PREFERRED, LIVE_REFRESH
 from tasks.t5_assistant import respond
 from tasks.t8_places import load_places_results
 
 INCIDENT_SOURCE = "Seattle Police Department reported incidents, 2022–2024"
 OSM_SOURCE = "© OpenStreetMap contributors (ODbL) via Overpass"
+HOTEL_SEARCH_LABELS = {CACHE_PREFERRED: "Cache preferred", CACHE_ONLY: "Cache only", LIVE_REFRESH: "Live refresh"}
 ATTRACTION_COLUMNS = {
     "rank": "Rank",
     "name": "Attraction",
@@ -58,7 +61,15 @@ def chat_page():
         st.session_state["chat_history"] = []
         st.session_state["assistant_state"] = {}
 
-    refresh_prices = st.sidebar.toggle("Refresh hotel search prices", help="Request live rates for hotel searches.")
+    modes = list(HOTEL_SEARCH_LABELS)
+    selected_mode = st.session_state.get("hotel_search_mode", CACHE_PREFERRED)
+    mode = st.sidebar.selectbox(
+        "Hotel search mode", modes, index=modes.index(selected_mode), format_func=HOTEL_SEARCH_LABELS.__getitem__,
+        key="_hotel_search_mode",
+        help="Cache preferred fills a limited number of gaps. Cache only keeps the entire chat turn offline. "
+             "Live refresh requests fresh prices for a limited set of hotels.",
+    )
+    st.session_state["hotel_search_mode"] = mode
     history = st.session_state["chat_history"]
     for message in history:
         display_message(message)
@@ -70,7 +81,7 @@ def chat_page():
     message = {"role": "user", "content": prompt.strip()}
     history.append(message)
     display_message(message)
-    state = {**st.session_state["assistant_state"], "refresh_hotel_prices": refresh_prices}
+    state = {**st.session_state["assistant_state"], "hotel_search_mode": mode}
     with st.spinner("Looking up your trip details…"):
         try:
             reply, new_state, sources = respond(message["content"], state)
@@ -111,6 +122,7 @@ def hotel_rates_table(hotels, source):
         st.caption(source)
 
 
+@timed("map.render")
 def map_page():
     st.title("Explore Seattle")
     month, budget = st.session_state.get("map_selection", (12, 150.0))
@@ -124,7 +136,8 @@ def map_page():
 
     try:
         with st.spinner("Loading Seattle attractions and hotel data…"):
-            top_attractions, top_neighbourhoods, attractions, hotels = map_data(month, budget)
+            with stage("map.load_results"):
+                top_attractions, top_neighbourhoods, attractions, hotels = map_data(month, budget)
     except (OSError, RuntimeError, ValueError):
         st.error("The Seattle map data is unavailable right now. Please try again.")
         return
@@ -149,6 +162,7 @@ def map_page():
     hotel_rates_table(hotels, price_source)
 
 
+@profile_request("streamlit.render")
 def main():
     st.set_page_config(page_title="SafeStay Seattle", layout="wide")
     page = st.sidebar.radio("Page", ("Chat", "Map"))

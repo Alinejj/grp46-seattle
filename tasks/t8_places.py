@@ -10,6 +10,8 @@ from numbers import Integral
 import pandas as pd
 
 from common import cache, geo
+from common.perf import profile_request, stage, timed
+from common.search_mode import CacheMiss, current_mode
 from tasks import t4_hotels
 from tasks.t2_outlook import DATA as INCIDENTS_PARQUET
 
@@ -78,10 +80,17 @@ def _parse_attraction(element):
 def load_attractions(refresh=False):
     """return mapped seattle attractions and overpass response metadata"""
     try:
-        response = cache.get_json("overpass", OVERPASS_URL, {"data": OVERPASS_QUERY}, refresh=refresh)
+        with stage("attractions.retrieve"):
+            response = cache.get_json("overpass", OVERPASS_URL, {"data": OVERPASS_QUERY}, refresh=refresh)
+    except CacheMiss:
+        raise
     except RuntimeError as err:
         raise RuntimeError(f"Seattle attractions are unavailable from Overpass. {err}") from None
+    return _process_attractions(response)
 
+
+@timed("attractions.process")
+def _process_attractions(response):
     elements = response.get("elements")
     if response.get("remark") or not isinstance(elements, list):
         raise RuntimeError("Overpass returned an incomplete attraction response. Try refreshing it.")
@@ -123,6 +132,7 @@ def load_attractions(refresh=False):
     return attractions, {**response["_meta"], "outside_mapped_neighbourhoods": outside}
 
 
+@timed("incidents.load")
 def load_incident_averages(month):
     """return the selected month's average for every task 1 neighbourhood"""
     try:
@@ -170,9 +180,13 @@ def load_hotel_context(check_in, nights, guests, live=False):
     if isinstance(guests, bool) or not isinstance(guests, Integral) or guests < 1:
         raise ValueError("Guests must be a positive whole number.")
 
-    priced, meta = t4_hotels.search(check_in, nights, guests, max_price=None, live=live)
-    # serpapi returns its own properties with different hotel keys
-    catalogue = priced if meta["source"] == "serpapi" else t4_hotels.load_hotels(live=False)
+    mode = current_mode()
+    if mode is None:
+        priced, meta = t4_hotels.search(check_in, nights, guests, max_price=None, live=live)
+        # serpapi returns its own properties with different hotel keys
+        catalogue = priced if meta["source"] == "serpapi" else t4_hotels.load_hotels(live=False)
+    else:
+        priced, meta, catalogue = t4_hotels.search_for_chat(check_in, nights, guests, max_price=None, mode=mode)
     details = pd.DataFrame.from_dict(priced.attrs["price_details"], orient="index")
     details = details.reindex(columns=PRICE_DETAILS_COLUMNS)
     rates = priced.reindex(columns=["hotel_key", "cheapest_price", "cheapest_site"]).join(details, on="hotel_key")
@@ -181,6 +195,7 @@ def load_hotel_context(check_in, nights, guests, live=False):
                     "n_catalogue_hotels": len(hotels), "n_priced_usd_hotels": int(hotels["cheapest_price"].count())}
 
 
+@timed("places.nearby_hotels")
 def add_nearby_hotels(attractions, hotels):
     """add nearby catalogue counts and the cheapest available rate to each attraction"""
     hotels = hotels.sort_values(["cheapest_price", "hotel_key"])
@@ -213,6 +228,7 @@ def add_nearby_hotels(attractions, hotels):
     return pd.concat([attractions, nearby_stats], axis=1)
 
 
+@timed("hotel.reference_cache_scan")
 def _cached_reference_stay(month, hotel_keys, today):
     if not hotel_keys:
         return None, set()
@@ -244,6 +260,7 @@ def _cached_reference_stay(month, hotel_keys, today):
     return stay, stays.get(stay, set())
 
 
+@timed("hotel.reference_context")
 def _reference_hotel_context(month):
     catalogue = t4_hotels.load_hotels(live=False)
     stay, keys = _cached_reference_stay(month, set(catalogue.get("hotel_key", [])), date.today())
@@ -288,6 +305,7 @@ def _top_ranked(rows, limit, tie_breakers):
     return ranked
 
 
+@timed("places.rank_attractions")
 def rank_attractions(attractions):
     """rank attractions by reference tags nearby hotels and historical incidents"""
     rows = attractions.copy()
@@ -301,6 +319,7 @@ def rank_attractions(attractions):
     return ranked
 
 
+@timed("places.rank_neighbourhoods")
 def rank_neighbourhoods(attractions, incident_averages, hotels, budget):
     """rank neighbourhoods by attractions incidents and priced hotels within budget"""
     attraction_counts = attractions.groupby("neighbourhood").size().rename("attractions")
@@ -330,6 +349,7 @@ def rank_neighbourhoods(attractions, incident_averages, hotels, budget):
     return ranked
 
 
+@profile_request("places.results")
 def load_places_results(month, budget, stay=None):
     """return the rankings and the rows needed to draw the map"""
     if budget is not None:
@@ -367,6 +387,7 @@ def places(month, budget):
     return top_attractions, top_neighbourhoods
 
 
+@profile_request("places.summary")
 def summarize_places(attractions, neighbourhoods):
     """write and check a short explanation using only the ranked tables"""
     from common import llm, numcheck
@@ -377,12 +398,14 @@ def summarize_places(attractions, neighbourhoods):
     user = (f"Attraction rankings\n{attractions.to_csv(index=False)}\n"
             f"Neighbourhood rankings\n{neighbourhoods.to_csv(index=False)}")
     prompt = user
-    for _ in range(2):
+    for attempt in range(2):
         try:
-            summary = llm.chat(SUMMARY_SYSTEM, prompt).strip()
+            with stage("llm.summary_retry" if attempt else "llm.summary"):
+                summary = llm.chat(SUMMARY_SYSTEM, prompt).strip()
         except Exception:
             return None
-        passed, unsupported = numcheck.check(summary, sent_rows)
+        with stage("places.number_validation"):
+            passed, unsupported = numcheck.check(summary, sent_rows)
         if summary and passed:
             return summary
         prompt = (f"{user}\nThe previous summary was empty or contained unsupported numbers "
