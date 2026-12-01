@@ -7,13 +7,14 @@ import streamlit as st
 
 from common.cache import cache_age
 from common.perf import profile_request, stage, timed
-from common.search_mode import CACHE_ONLY, CACHE_PREFERRED, LIVE_REFRESH
+from common.search_mode import CACHE_ONLY, CACHE_PREFERRED, FULL_CATALOGUE, LIVE_REFRESH, use_progress
 from tasks.t5_assistant import respond
 from tasks.t8_places import load_places_results
 
 INCIDENT_SOURCE = "Seattle Police Department reported incidents, 2022–2024"
 OSM_SOURCE = "© OpenStreetMap contributors (ODbL) via Overpass"
-HOTEL_SEARCH_LABELS = {CACHE_PREFERRED: "Cache preferred", CACHE_ONLY: "Cache only", LIVE_REFRESH: "Live refresh"}
+HOTEL_SEARCH_LABELS = {CACHE_PREFERRED: "Cache preferred", CACHE_ONLY: "Cache only",
+                       LIVE_REFRESH: "Live refresh", FULL_CATALOGUE: "Search full catalogue"}
 ATTRACTION_COLUMNS = {
     "rank": "Rank",
     "name": "Attraction",
@@ -67,9 +68,12 @@ def chat_page():
         "Hotel search mode", modes, index=modes.index(selected_mode), format_func=HOTEL_SEARCH_LABELS.__getitem__,
         key="_hotel_search_mode",
         help="Cache preferred fills a limited number of gaps. Cache only keeps the entire chat turn offline. "
-             "Live refresh requests fresh prices for a limited set of hotels.",
+             "Live refresh requests fresh prices for a limited set. Search full catalogue checks every hotel "
+             "and reuses quotes for the exact stay.",
     )
     st.session_state["hotel_search_mode"] = mode
+    if mode == FULL_CATALOGUE:
+        st.sidebar.caption("A full search can take several minutes when rates are missing from the cache.")
     history = st.session_state["chat_history"]
     for message in history:
         display_message(message)
@@ -82,11 +86,27 @@ def chat_page():
     history.append(message)
     display_message(message)
     state = {**st.session_state["assistant_state"], "hotel_search_mode": mode}
+    progress = None
+
+    def update_progress(checked, total, priced, in_budget):
+        nonlocal progress
+        progress_text = f"Checked {checked} of {total} hotels. {priced} returned quotes."
+        if in_budget is not None:
+            progress_text += f" {in_budget} within budget."
+        if progress is None:
+            progress = st.progress(checked / total, text=progress_text)
+        else:
+            progress.progress(checked / total, text=progress_text)
+
     with st.spinner("Looking up your trip details…"):
         try:
-            reply, new_state, sources = respond(message["content"], state)
+            with use_progress(update_progress):
+                reply, new_state, sources = respond(message["content"], state)
         except Exception:
             reply, new_state, sources = "SafeStay couldn’t answer this request. Please try again.", state, []
+        finally:
+            if progress is not None:
+                progress.empty()
 
     st.session_state["assistant_state"] = new_state
     response = {"role": "assistant", "content": reply, "sources": sources,

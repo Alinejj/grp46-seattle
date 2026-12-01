@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import pytest
 
 from common import cache, llm
-from common.search_mode import CACHE_ONLY, CACHE_PREFERRED, LIVE_REFRESH, CacheMiss, use_mode
+from common.search_mode import CACHE_ONLY, CACHE_PREFERRED, FULL_CATALOGUE, LIVE_REFRESH, CacheMiss, use_mode, use_progress
 from tasks import t4_hotels as t4
 from tasks import t5_assistant as t5
 
@@ -124,3 +124,43 @@ def test_strict_chat_explains_missing_interpretation_and_returns_cached_tables(c
     assert "1 of 25 catalogue hotels" in reply
     assert result["last_result"]["used_stub"] is False
     assert "cached rates" in sources[0]
+
+
+def test_full_search_fills_gaps_and_repeats_from_cache(catalogue, monkeypatch):
+    save_rate("h0")
+    requests_seen = []
+    progress = []
+
+    def get(url, params, headers, timeout):
+        requests_seen.append(params)
+        price = 110 if params["hotel_key"] == "h24" else 175
+        return SimpleNamespace(status_code=200, raise_for_status=lambda: None, json=lambda: rate(price))
+
+    monkeypatch.setattr(cache.requests, "get", get)
+    monkeypatch.setattr(cache, "_throttle", lambda service: None)
+    with use_progress(lambda *counts: progress.append(counts)):
+        found, meta, _ = t4.search_for_chat(CHECK_IN, 3, 2, 150, mode=FULL_CATALOGUE)
+
+    assert len(requests_seen) == 24
+    assert all((p["chk_in"], p["chk_out"], p["adults"]) == (str(CHECK_IN), str(CHECK_OUT), 2)
+               for p in requests_seen)
+    assert found["hotel_key"].tolist() == ["h0", "h24"]
+    assert meta["rate_checks"] == meta["n_hotels"] == 25
+    assert progress[0] == (0, 25, 0, 0) and progress[-1] == (25, 25, 25, 2)
+
+    requests_seen.clear()
+    repeated, meta, _ = t4.search_for_chat(CHECK_IN, 3, 2, 150, mode=FULL_CATALOGUE)
+    assert requests_seen == []
+    assert repeated["hotel_key"].tolist() == ["h0", "h24"] and meta["source"] == "cached"
+
+
+def test_no_budget_match_claim_is_limited_to_returned_quotes(catalogue, monkeypatch):
+    save_rate("h0")
+    extracted = {"intent": "hotels", "city": "Seattle", "check_in": str(CHECK_IN), "nights": 3,
+                 "guests": 2, "max_price_per_night": 50, "month": CHECK_IN.month}
+    monkeypatch.setattr(t5, "chat_json", lambda *args, **kwargs: extracted)
+
+    reply, _, _ = t5.respond("find a hotel under 50 dollars", {"hotel_search_mode": CACHE_ONLY})
+
+    assert "Looked up 1 of 25 catalogue hotels" in reply
+    assert "The only hotel that returned a quote was above your nightly budget" in reply

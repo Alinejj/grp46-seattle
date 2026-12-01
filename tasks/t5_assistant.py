@@ -277,8 +277,11 @@ def _price_notes(meta):
     if meta.get("search_mode") and meta.get("source") == "serpapi":
         notes.append(f"Compared quotes for {meta['n_hotels']} hotels returned by Google Hotels for this exact stay.")
     elif meta.get("catalogue_size"):
-        notes.append(f"Compared quotes for {meta['n_hotels']} of {meta['catalogue_size']} catalogue hotels "
-                     "for this exact stay. Price rankings apply to the quotes found.")
+        note = (f"Looked up {meta['rate_checks']} of {meta['catalogue_size']} catalogue hotels for this exact stay. "
+                f"{meta['n_hotels']} returned a quote")
+        if meta.get("max_price", float("inf")) < float("inf"):
+            note += f" and {meta['n_in_budget']} fit the nightly budget"
+        notes.append(note + ". Price rankings apply to the quotes found.")
     return notes
 
 
@@ -419,7 +422,13 @@ def answer(message, intent, req, state):
                                 "warnings": warnings, "tables": {}}
         empty = "I didn't find any results for that request."
         if intent == "hotels":
-            empty = "I didn't find any hotels with prices for those dates within your budget."
+            count = context.get("prices", {}).get("n_hotels", 0)
+            if count == 1:
+                empty = "The only hotel that returned a quote was above your nightly budget."
+            elif count:
+                empty = f"None of the {count} hotels that returned quotes met your nightly budget."
+            else:
+                empty = "This search found no hotel quotes for your exact stay."
         return ((notice + "\n" if notice else "") + empty, state, sources)
 
     data = _data_text(details, context, tables)

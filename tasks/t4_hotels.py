@@ -19,7 +19,7 @@ from dotenv import load_dotenv
 
 from common import cache, geo
 from common.perf import stage, timed
-from common.search_mode import CACHE_ONLY, CACHE_PREFERRED, LIVE_REFRESH, CacheMiss
+from common.search_mode import CACHE_ONLY, CACHE_PREFERRED, FULL_CATALOGUE, LIVE_REFRESH, CacheMiss, report_progress
 
 BASE_URL = "https://data.xotelo.com/api"
 LOCATION_KEY = "g60878"          # tripadvisor's id for seattle
@@ -321,6 +321,22 @@ def _interactive_rates(keys, check_in, check_out, nights, guests, max_price, mod
     return rates
 
 
+def _full_rates(keys, check_in, nights, guests, max_price):
+    rates = {}
+    priced = in_budget = 0
+    has_budget = math.isfinite(max_price)
+    if len(keys):
+        report_progress(0, len(keys), priced, in_budget if has_budget else None)
+    for checked, key in enumerate(keys, 1):
+        rate = get_rates(key, check_in, nights, live=False, guests=guests)
+        rates[key] = rate
+        if rate["rates"]:
+            priced += 1
+            in_budget += rate["cheapest_price"] <= max_price
+        report_progress(checked, len(keys), priced, in_budget if has_budget else None)
+    return rates
+
+
 # hotels under max_price a night for the stay, cheapest first, plus a meta dict about the prices
 def search(check_in, nights, guests, max_price, live=True):
     found, meta, _ = _search(check_in, nights, guests, max_price, live)
@@ -352,7 +368,7 @@ def _search(check_in, nights, guests, max_price, live, mode=None, hotel_name=Non
                  for key in hotels.get("hotel_key", [])}
     else:
         deadline = time.monotonic() + CHAT_SEARCH_SECONDS
-        fetch = partial(_interactive_fetch, mode, deadline)
+        fetch = cache.get_json if mode == FULL_CATALOGUE else partial(_interactive_fetch, mode, deadline)
         with stage("hotel.catalogue"):
             catalogue = hotels = _load_hotels(fetch)
         if hotel_name:
@@ -365,9 +381,14 @@ def _search(check_in, nights, guests, max_price, live, mode=None, hotel_name=Non
                       for h in catalogue.itertuples(index=False)]
             hotels = catalogue.loc[within]
         anchor_key = anchor["hotel_key"] if anchor is not None else None
-        rates = _interactive_rates(hotels.get("hotel_key", []), check_in, check_out, nights, guests,
-                                   max_price, mode, deadline, anchor_key)
+        keys = hotels.get("hotel_key", [])
+        if mode == FULL_CATALOGUE:
+            rates = _full_rates(keys, check_in, nights, guests, max_price)
+        else:
+            rates = _interactive_rates(keys, check_in, check_out, nights, guests,
+                                       max_price, mode, deadline, anchor_key)
         catalogue_size = len(hotels)
+        rate_checks = len(rates)
 
     got = [r for r in rates.values() if r["rates"]]
     failed = [r for r in rates.values() if r["note"] == "xotelo unreachable and nothing cached"]
@@ -417,7 +438,7 @@ def _search(check_in, nights, guests, max_price, live, mode=None, hotel_name=Non
                 warning = "No cached hotel catalogue is available. Choose Live refresh to look up this stay."
             else:
                 warning = "No cached hotel rates match this stay. Choose Live refresh to look up these dates."
-        meta.update(search_mode=mode, catalogue_size=catalogue_size, warning=warning)
+        meta.update(search_mode=mode, catalogue_size=catalogue_size, rate_checks=rate_checks, warning=warning)
         for price_source in ("live", "cached"):
             times = [row["retrieved_at"] for row in got if row["source"] == price_source]
             if times:
