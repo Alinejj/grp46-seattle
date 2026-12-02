@@ -1,10 +1,3 @@
-"""Task 4: Seattle hotels from Xotelo, tagged with their MCPP neighbourhood, priced per booking site.
-
-search() finds hotels under a nightly budget and flags the top 5 reported-incident areas,
-nearby() / nearby_by_name() list hotels within 2 km, cheapest first.
-Everything goes through common/cache.py, so prices always say when they were retrieved.
-Used by the assistant (Task 5) and Task 8.
-"""
 import difflib
 import importlib
 import math
@@ -22,24 +15,24 @@ from common.perf import stage, timed
 from common.search_mode import CACHE_ONLY, CACHE_PREFERRED, FULL_CATALOGUE, LIVE_REFRESH, CacheMiss, report_progress
 
 BASE_URL = "https://data.xotelo.com/api"
-LOCATION_KEY = "g60878"          # tripadvisor's id for seattle
+LOCATION_KEY = "g60878"          
 PAGE_SIZE = 30
-TARGET_HOTELS = 70               # spec wants 50+, a bit over gives search() more to pick from
+TARGET_HOTELS = 70               
 MIN_HOTELS = 50
-MAX_PAGES = 10                   # list has ~300 hotels, never need more than this
-MAX_DAYS_AHEAD = 330             # xotelo has nothing past about 11 months
-LIVE_LIMIT = 20                  # live search re-prices this many, keeps the demo around a minute
-CHAT_SEARCH_SECONDS = 25
-CHAT_REQUEST_TIMEOUT = 5
+MAX_PAGES = 10                   
+MAX_DAYS_AHEAD = 330             
+LIVE_LIMIT = 20                 
+CHAT_SEARCH_SECONDS = 60
+CHAT_REQUEST_TIMEOUT = 20
 CHAT_NEW_RATE_LIMIT = 8
 SERPAPI_URL = "https://serpapi.com/search.json"
 DOWN_WARNING = "Xotelo isn't answering, showing cached prices"
 
-last_table = None                # full priced table from the latest search, nearby() reads it
+last_table = None                
 last_meta = None
 
 try:
-    from common.name_map import to_mcpp       # only exists if incident and mcpp names differ
+    from common.name_map import to_mcpp       
 except ImportError:
     to_mcpp = None
 
@@ -49,7 +42,7 @@ def _neighbourhood(lat, lon):
     return to_mcpp(name) if (name and to_mcpp) else name
 
 
-# one row per hotel from a page of api/list, skipping anything without coordinates
+#one row per hotel from a page of api/list, skipping anything without coordinates
 def _parse_list(page):
     rows = []
     for h in page.get("list", []):
@@ -71,7 +64,7 @@ def _parse_list(page):
     return rows
 
 
-# page through xotelo's seattle list until we have enough hotels with coordinates
+#page through xotelo's seattle list until we have enough hotels with coordinates
 @timed("hotel.catalogue")
 def load_hotels(live=True):
     return _load_hotels(partial(cache.get_json, live=live))
@@ -153,7 +146,6 @@ def get_rates(hotel_key, check_in, nights, live=True, refresh=False, guests=None
 
     try:
         out = cache.get_json("xotelo", f"{BASE_URL}/rates", params, live=live, refresh=refresh)
-        # cache.py saves any 200, including xotelo's own error replies, so give a cached error one more go
         if out.get("error") and out["_meta"]["source"] == "cached" and live and not refresh:
             out = cache.get_json("xotelo", f"{BASE_URL}/rates", params, refresh=True)
     except RuntimeError as err:
@@ -168,7 +160,7 @@ def _parse_rates(hotel_key, check_in, check_out, nights, out):
         return _empty_rates(hotel_key, check_in, check_out, nights, f"xotelo error: {out['error']}", meta)
 
     result = out.get("result") or {}
-    # rate is per night, tax is always null for seattle so we leave it out
+    #rate is per night, tax is always null for seattle so we leave it out
     rates = {r["name"]: float(r["rate"]) for r in result.get("rates") or [] if r.get("rate")}
     if not rates:
         return _empty_rates(hotel_key, check_in, check_out, nights, "no site has a price for these dates", meta)
@@ -183,12 +175,12 @@ def _parse_rates(hotel_key, check_in, check_out, nights, out):
     }
 
 
-# "Booking.com" -> "booking_com", so every site is a normal column name
+#"Booking.com" -> "booking_com", so every site is a normal column name
 def _site_col(site):
     return re.sub(r"[^a-z0-9]+", "_", site.lower()).strip("_")
 
 
-# neighbourhoods in member 1's "most reported incidents" list for that month
+#neighbourhoods in member 1's "most reported incidents" list for that month
 def _top5(month):
     try:
         outlook = importlib.import_module("tasks.t2_outlook").outlook
@@ -198,13 +190,13 @@ def _top5(month):
         used_stub = True
         print("[t4] USING STUB top 5 (tasks/t2_outlook.py isn't in yet)")
     df = outlook(month)
-    if "list" in df.columns:          # stub shape, t2 might differ so fall back to the first 5 rows
+    if "list" in df.columns:          
         df = df[df["list"].astype(str).str.contains("most")]
     col = "neighbourhood" if "neighbourhood" in df.columns else "neighborhood"
     return list(df[col].head(5)), used_stub
 
 
-# hotels + their rates -> one row per priced hotel, one column per booking site
+#hotels + their rates -> one row per priced hotel, one column per booking site
 def _build_table(hotels, rates_by_key, nights, max_price, top5):
     rows = []
     for _, h in hotels.iterrows():
@@ -240,7 +232,7 @@ def _pick(df):
             "cheapest_price": float(r["cheapest_price"]), "stay_total": float(r["stay_total"])}
 
 
-# google hotels through serpapi, only when xotelo is down and we've got nothing cached
+#google hotels through serpapi, only when xotelo is down and we've got nothing cached
 @timed("hotel.fallback_rates")
 def _serpapi_rates(check_in, check_out, guests, fetch=None):
     load_dotenv()
@@ -249,7 +241,7 @@ def _serpapi_rates(check_in, check_out, guests, fetch=None):
         return None, None
     params = {"engine": "google_hotels", "q": "Seattle hotels", "check_in_date": str(check_in),
               "check_out_date": str(check_out), "adults": int(guests or 1), "currency": "USD",
-              "gl": "us", "hl": "en", "api_key": key}     # api_key is dropped from the cache file by cache.py
+              "gl": "us", "hl": "en", "api_key": key}    
     try:
         out = (fetch or cache.get_json)("serpapi", SERPAPI_URL, params)
     except RuntimeError as err:
@@ -285,7 +277,7 @@ def _interactive_fetch(mode, deadline, service, url, params, refresh=False):
         if saved is None:
             raise CacheMiss(f"No cached {service} response is available.")
         return saved
-    # allow time for both connection and read timeouts
+    #allow time for both connection and read timeouts
     return cache.get_json_once(service, url, params, timeout=min(CHAT_REQUEST_TIMEOUT, remaining / 2), refresh=refresh)
 
 
@@ -337,7 +329,7 @@ def _full_rates(keys, check_in, nights, guests, max_price):
     return rates
 
 
-# hotels under max_price a night for the stay, cheapest first, plus a meta dict about the prices
+#hotels under max_price a night for the stay, cheapest first, plus a meta dict about the prices
 def search(check_in, nights, guests, max_price, live=True):
     found, meta, _ = _search(check_in, nights, guests, max_price, live)
     return found, meta
@@ -413,7 +405,7 @@ def _search(check_in, nights, guests, max_price, live, mode=None, hotel_name=Non
     top5, top5_stub = _top5(check_in.month)
     table = _build_table(hotels, rates, nights, max_price, top5) if got else pd.DataFrame()
 
-    # oldest price in the table is the honest "retrieved at"
+    #oldest price in the table is the honest "retrieved at"
     oldest = min((r["retrieved_at"] for r in got), default=None)
     retrieved_at, age_hours = cache.cache_age(oldest) if oldest else (None, None)
 
@@ -427,7 +419,7 @@ def _search(check_in, nights, guests, max_price, live, mode=None, hotel_name=Non
         "cheapest_in_budget": _pick(in_budget),
         "cheapest_in_budget_outside_top5": _pick(outside),
         "top5_incident_areas": top5, "top5_from_stub": top5_stub,
-        # xotelo prices for the guest count we send, so no per-room caveat needed
+        #xotelo prices for the guest count we send, so no per-room caveat needed
         "per_room_note": None if guests else "prices are per room, guest count wasn't given",
     }
     if mode is not None:
@@ -451,7 +443,7 @@ def _search(check_in, nights, guests, max_price, live, mode=None, hotel_name=Non
     if mode is None:
         last_table, last_meta = table, meta
 
-    # keep per hotel price details available without adding columns to the search table
+    #keep per hotel price details available without adding columns to the search table
     result = in_budget.reset_index(drop=True)
     result.attrs["price_details"] = {
         key: {
@@ -474,12 +466,12 @@ def _search(check_in, nights, guests, max_price, live, mode=None, hotel_name=Non
     return result, meta, catalogue
 
 
-# other hotels within km of this one, cheapest first, using the latest search prices
+#other hotels within km of this one, cheapest first, using the latest search prices
 def nearby(hotel_key, km=2):
     if last_table is None or last_table.empty:
         raise ValueError("no prices yet, run search() first")
     here = last_table[last_table["hotel_key"] == hotel_key]
-    if here.empty:                       # not priced in the last search, still need its location
+    if here.empty:                       
         hotels = load_hotels(live=False)
         here = hotels[hotels["hotel_key"] == hotel_key] if not hotels.empty else hotels
     if here.empty:
@@ -497,7 +489,7 @@ def _nearby_from_location(table, hotel_key, lat, lon, km):
     return others.sort_values(["cheapest_price", "distance_km"])[cols].reset_index(drop=True)
 
 
-# users type names, not keys: exact, then "contains", then closest spelling
+#users type names, not keys: exact, then "contains", then closest spelling
 def _match_hotel(name, hotels):
     wanted = name.lower().strip()
     names = list(hotels["hotel"])
@@ -506,7 +498,7 @@ def _match_hotel(name, hotels):
         return hotels.iloc[lower.index(wanted)]
     contains = [i for i, n in enumerate(lower) if wanted in n]
     if contains:
-        return hotels.iloc[min(contains, key=lambda i: len(lower[i]))]    # shortest is usually the one meant
+        return hotels.iloc[min(contains, key=lambda i: len(lower[i]))]    
     close = difflib.get_close_matches(wanted, lower, n=1, cutoff=0.6)
     if close:
         return hotels.iloc[lower.index(close[0])]
@@ -515,7 +507,7 @@ def _match_hotel(name, hotels):
                      + ", ".join(names[lower.index(g)] for g in guesses))
 
 
-# nearby() for a hotel the user named, with prices for their stay
+#nearby() for a hotel the user named, with prices for their stay
 def nearby_by_name(hotel_name, check_in, nights, guests, km=2):
     hotels = load_hotels(live=False)
     if hotels.empty:
@@ -546,11 +538,11 @@ if __name__ == "__main__":
     print("cheapest:", meta["cheapest_in_budget"])
     print("cheapest outside top 5:", meta["cheapest_in_budget_outside_top5"])
 
-    # live only re-prices LIVE_LIMIT, so the csv comes from a cached run over every hotel
+    #live only re-prices LIVE_LIMIT, so the csv comes from a cached run over every hotel
     t0 = time.time()
     found, meta = search(check_in, 3, 2, 200, live=False)
     hotels = load_hotels(live=False)
-    # keep unpriced hotels too, they still count toward the 50+ with coordinates
+    #keep unpriced hotels too, they still count toward the 50+ with coordinates
     full = hotels[["hotel", "hotel_key", "lat", "lon", "neighbourhood"]].merge(
         last_table.drop(columns=["hotel", "lat", "lon", "neighbourhood"]), on="hotel_key", how="left")
     full["in_top5_incident_area"] = full["neighbourhood"].isin(meta["top5_incident_areas"])

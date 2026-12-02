@@ -1,12 +1,8 @@
-"""Tests for common/geo.py.
-
-Made-up shapes check the ray casting, then a few real Seattle spots check the MCPP file.
-"""
 import pytest
 
 from common import geo
 
-# 10x10 square with a 4x4 hole in the middle, [lon, lat] like geojson
+#10x10 square with a 4x4 hole in the middle, [lon, lat] like geojson
 SQUARE_WITH_HOLE = {
     "type": "Polygon",
     "coordinates": [
@@ -15,7 +11,7 @@ SQUARE_WITH_HOLE = {
     ],
 }
 
-# two separate squares, far apart
+#two separate squares, far apart
 TWO_SQUARES = {
     "type": "MultiPolygon",
     "coordinates": [
@@ -25,7 +21,7 @@ TWO_SQUARES = {
 }
 
 
-# swap the real file for our made-up shapes
+#swap the real file for our made-up shapes
 @pytest.fixture
 def fake_areas(monkeypatch):
     areas = [geo._prepare("HOLEY", SQUARE_WITH_HOLE), geo._prepare("TWINS", TWO_SQUARES)]
@@ -33,20 +29,19 @@ def fake_areas(monkeypatch):
 
 
 def test_square_with_hole(fake_areas):
-    assert geo.find_neighbourhood(1, 1) == "HOLEY"        # in the square
-    assert geo.find_neighbourhood(5, 5) is None           # in the hole
-    assert geo.find_neighbourhood(8, 5) == "HOLEY"        # right of the hole, same latitude
+    assert geo.find_neighbourhood(1, 1) == "HOLEY"        
+    assert geo.find_neighbourhood(5, 5) is None          
+    assert geo.find_neighbourhood(8, 5) == "HOLEY"        
 
 
 def test_multipolygon_any_part(fake_areas):
-    assert geo.find_neighbourhood(21, 21) == "TWINS"      # lat, lon order, both 21 anyway
+    assert geo.find_neighbourhood(21, 21) == "TWINS"     
     assert geo.find_neighbourhood(1, 30) is None
 
 
 def test_outside_everything(fake_areas):
     assert geo.find_neighbourhood(-5, -5) is None
-    assert geo.find_neighbourhood(15, 15) is None         # between the two twins
-
+    assert geo.find_neighbourhood(15, 15) is None        
 
 def test_ring_directly():
     ring = SQUARE_WITH_HOLE["coordinates"][0]
@@ -63,7 +58,6 @@ def test_haversine_same_point_is_zero():
     assert geo.haversine_km(47.6, -122.3, 47.6, -122.3) == 0
 
 
-# the real mcpp file from here down
 @pytest.fixture
 def real_areas(monkeypatch):
     monkeypatch.setattr(geo, "_features", None)
@@ -78,10 +72,10 @@ def test_58_names_load(real_areas):
 
 
 @pytest.mark.parametrize("lat, lon, expected", [
-    (47.6205, -122.3493, "QUEEN ANNE"),     # space needle
-    (47.6553, -122.3035, "UNIVERSITY"),     # uw
-    (47.6097, -122.3422, "BELLTOWN"),       # pike place
-    (47.6101, -122.2015, None),             # bellevue, across the lake
+    (47.6205, -122.3493, "QUEEN ANNE"),     
+    (47.6553, -122.3035, "UNIVERSITY"),     
+    (47.6097, -122.3422, "BELLTOWN"),       
+    (47.6101, -122.2015, None),             
 ])
 def test_real_spots(real_areas, lat, lon, expected):
     assert geo.find_neighbourhood(lat, lon) == expected

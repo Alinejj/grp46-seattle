@@ -1,6 +1,7 @@
 import json
 from datetime import date, timedelta
 from types import SimpleNamespace
+import math
 
 import pytest
 
@@ -106,7 +107,8 @@ def test_cold_search_stops_at_deadline_and_returns_quotes(catalogue, monkeypatch
     found, meta, _ = t4.search_for_chat(CHECK_IN, 3, 2, 150)
 
     assert clock[0] <= t4.CHAT_SEARCH_SECONDS
-    assert len(calls) == len(found) == 4
+    expected = min (t4.CHAT_NEW_RATE_LIMIT, math.ceil((t4.CHAT_SEARCH_SECONDS - cache.MIN_GAP_SECONDS) / 7))
+    assert len(calls) == len(found) == expected
     assert meta["catalogue_size"] == 25
 
 

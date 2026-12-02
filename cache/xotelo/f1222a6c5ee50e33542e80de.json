@@ -1,0 +1,45 @@
+{
+  "retrieved_at": "2026-12-02T21:27:04.242902+00:00",
+  "url": "https://data.xotelo.com/api/rates",
+  "params": {
+    "adults": 2,
+    "chk_in": "2027-10-15",
+    "chk_out": "2027-10-18",
+    "hotel_key": "g60878-d100527"
+  },
+  "data": {
+    "error": null,
+    "result": {
+      "chk_in": "2027-10-15",
+      "chk_out": "2027-10-18",
+      "currency": "USD",
+      "rates": [
+        {
+          "code": "IHG",
+          "name": "IHG",
+          "rate": 238,
+          "tax": null
+        },
+        {
+          "code": "BookingCom",
+          "name": "Booking.com",
+          "rate": 229,
+          "tax": null
+        },
+        {
+          "code": "Agoda",
+          "name": "Agoda.com",
+          "rate": 229,
+          "tax": null
+        },
+        {
+          "code": "CtripTA",
+          "name": "Trip.com",
+          "rate": 238,
+          "tax": null
+        }
+      ]
+    },
+    "timestamp": 1796246820658
+  }
+}

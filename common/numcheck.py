@@ -1,18 +1,12 @@
-"""Number check: every number in an LLM answer must appear in the data we sent it.
-
-Used in Tasks 2, 5 and 8. An answer that fails is not shown: the caller retries
-or shows the table alone.
-"""
 import math
 import numbers
 import re
 
-# Optional $, then either 1,234,567.89 style or plain 1234.5, then optional %
 NUM_RE = re.compile(r"(\$)?(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)(\s?%)?")
 
 
 def extract_numbers(text):
-    """Every number in a piece of text, with how many decimals it was written with."""
+    #every number in a piece of text, with how many decimals it was written with
     found = []
     for m in NUM_RE.finditer(text):
         digits = m.group(2).replace(",", "")
@@ -27,8 +21,8 @@ def extract_numbers(text):
 
 
 def _row_values(rows):
-    """All numbers in the rows: numeric cells, plus numbers inside text cells (dates etc.)."""
-    if hasattr(rows, "to_dict"):              # a pandas DataFrame
+    #all numbers in the rows: numeric cells, plus numbers inside text cells
+    if hasattr(rows, "to_dict"):             
         rows = rows.to_dict("records")
     values = []
     for row in rows:
@@ -36,7 +30,7 @@ def _row_values(rows):
         for v in cells:
             if isinstance(v, bool) or v is None:
                 continue
-            if isinstance(v, numbers.Real):   # also catches numpy int64/float64
+            if isinstance(v, numbers.Real):   
                 if not math.isnan(float(v)):
                     values.append(float(v))
             else:
@@ -45,22 +39,16 @@ def _row_values(rows):
 
 
 def _matches(num, allowed):
-    """True if the number equals some allowed value at the precision it was written."""
-    tolerance = 0.5 * 10 ** (-num["decimals"]) + 1e-9   # "412.7" accepts 412.65..412.75
+    #true if the number equals some allowed value at the precision it was written
+    tolerance = 0.5 * 10 ** (-num["decimals"]) + 1e-9   
     for a in allowed:
-        candidates = [a, a * 100] if num["percent"] else [a]   # 0.2485 may be written 24.9%
+        candidates = [a, a * 100] if num["percent"] else [a]  
         if any(abs(c - num["value"]) <= tolerance for c in candidates):
             return True
     return False
 
 
-def check(text, rows, extra_allowed=()):
-    """Return (passed, numbers_not_found).
-
-    text:          the LLM's answer
-    rows:          list of dicts, list of lists, or a DataFrame: exactly what was sent
-    extra_allowed: numbers that legitimately come from the prompt, e.g. [5] for "top 5"
-    """
+def check(text, rows, extra_allowed=()): 
     allowed = _row_values(rows) + [float(x) for x in extra_allowed]
     not_found = [n["raw"] for n in extract_numbers(text) if not _matches(n, allowed)]
     return len(not_found) == 0, not_found

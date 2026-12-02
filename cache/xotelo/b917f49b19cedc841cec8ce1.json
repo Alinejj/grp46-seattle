@@ -1,0 +1,39 @@
+{
+  "retrieved_at": "2026-12-02T21:26:28.584128+00:00",
+  "url": "https://data.xotelo.com/api/rates",
+  "params": {
+    "adults": 2,
+    "chk_in": "2027-09-15",
+    "chk_out": "2027-09-18",
+    "hotel_key": "g60878-d1152288"
+  },
+  "data": {
+    "error": null,
+    "result": {
+      "chk_in": "2027-09-15",
+      "chk_out": "2027-09-18",
+      "currency": "USD",
+      "rates": [
+        {
+          "code": "DerbySoft",
+          "name": "FourSeasons.com",
+          "rate": 689,
+          "tax": null
+        },
+        {
+          "code": "BookingCom",
+          "name": "Booking.com",
+          "rate": 689,
+          "tax": null
+        },
+        {
+          "code": "CtripTA",
+          "name": "Trip.com",
+          "rate": 689,
+          "tax": null
+        }
+      ]
+    },
+    "timestamp": 1796246784980
+  }
+}

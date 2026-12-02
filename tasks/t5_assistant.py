@@ -1,9 +1,3 @@
-"""Task 5 assistant: understand the request, ask when unsure, decline what we don't cover,
-and answer from the task results with every number checked.
-
-Member 4's Streamlit app calls respond(message, state) on every chat message.
-Run from the repo root to chat in the terminal:  python -m tasks.t5_assistant
-"""
 import importlib
 import json
 import re
@@ -15,15 +9,15 @@ from common.search_mode import CACHE_ONLY, CACHE_PREFERRED, LIVE_REFRESH, CacheM
 from common.numcheck import check
 
 CITY = "Seattle"
-MAX_DAYS_AHEAD = 330          # hotel prices only exist for dates that can still be booked (~11 months)
+MAX_DAYS_AHEAD = 330          
 
-# What each kind of request needs before we can answer it
+#what each kind of request needs before we can answer it
 REQUIRED = {
-    "outlook":    ["month"],                                                # Task 2
-    "hotels":     ["check_in", "nights", "guests", "max_price_per_night"],  # Task 4
-    "nearby":     ["hotel_name", "check_in", "nights", "guests"],           # Task 4 nearby
-    "best_month": [],                                                       # Task 6
-    "places":     ["month"],                                                # Task 8
+    "outlook":    ["month"],                                                #task 2
+    "hotels":     ["check_in", "nights", "guests", "max_price_per_night"],  #task 4
+    "nearby":     ["hotel_name", "check_in", "nights", "guests"],           #task 4 nearby
+    "best_month": [],                                                       #task 6
+    "places":     ["month"],                                                #task 8
 }
 QUESTIONS = {
     "month": "Which month are you planning to visit?",
@@ -67,7 +61,7 @@ EXTRACT_KEYS = ["intent", "city", "check_in", "nights", "guests",
                 "max_price_per_night", "month", "preferences", "hotel_name"]
 
 
-#  understanding the request 
+#understanding the request 
 
 @timed("llm.extract_json")
 def extract(message, collected, today):
@@ -101,14 +95,14 @@ def clean(raw, today, message=""):
     if raw.get("check_in"):
         try:
             d = date.fromisoformat(str(raw["check_in"]))
-            # "May 3" with no year sometimes comes back as this year's (already past) date:
-            # move it to next year if the user didn't type a year and it then fits the window
+            #"May 3" with no year sometimes comes back as this year's (already past) date:
+            #move it to next year if the user didn't type a year and it then fits the window
             if d <= today and not re.search(r"\b20\d\d\b", message):
                 try:
                     next_year = d.replace(year=d.year + 1)
                     if today < next_year <= today + timedelta(days=MAX_DAYS_AHEAD):
                         d = next_year
-                except ValueError:          # 29 February
+                except ValueError:          
                     pass
             if d <= today:
                 notes.append("The check-in date has to be in the future.")
@@ -131,7 +125,7 @@ def clean(raw, today, message=""):
 
     req["month"] = _whole_number(raw.get("month"), 1, 12)
     if req["month"] is None and req["check_in"]:
-        req["month"] = date.fromisoformat(req["check_in"]).month       # stay month = check-in month
+        req["month"] = date.fromisoformat(req["check_in"]).month       
 
     prefs = raw.get("preferences") or []
     req["preferences"] = ([str(p) for p in prefs if isinstance(p, (str, int, float))]
@@ -144,12 +138,6 @@ def clean(raw, today, message=""):
 
 @profile_request("assistant.request")
 def respond(message, state=None, today=None):
-    """One chat turn. Returns (reply, new_state, sources).
-
-    state["collected"]      details gathered so far; the app keeps state in st.session_state
-    state["last_behaviour"] what this turn did: answer, follow_up, decline, help or error
-    state["last_result"]    for answers: the tables shown and the number-check outcome
-    """
     preferences = state or {}
     default_mode = LIVE_REFRESH if preferences.get("refresh_hotel_prices") else CACHE_PREFERRED
     with use_mode(preferences.get("hotel_search_mode", default_mode)):
@@ -174,24 +162,24 @@ def _respond(message, state, today):
 
     request, notes = clean(raw, today, message)
 
-    # A message that only supplies details continues the earlier request.
-    # With no earlier request, hotel details (dates, nights, guests, budget) mean a hotel search.
+    #a message that only supplies details continues the earlier request.
+    #with no earlier request, hotel details (dates, nights, guests, budget) mean a hotel search.
     if request["intent"] == "follow_up":
         hotel_details = any(request[f] is not None
                             for f in ("check_in", "nights", "guests", "max_price_per_night"))
         request["intent"] = collected.get("intent") or ("hotels" if hotel_details else None)
 
-    # Merge: a new value replaces an old one; a missing value keeps the old one
+    #a new value replaces an old one; a missing value keeps the old one
     merged = dict(collected)
     for key, value in request.items():
         if value not in (None, []):
             merged[key] = value
     if request["check_in"] and request["check_in"] != collected.get("check_in"):
-        merged["month"] = date.fromisoformat(request["check_in"]).month   # month follows a new check-in
+        merged["month"] = date.fromisoformat(request["check_in"]).month   
 
     state["last_extracted"] = raw
 
-    # Decline other cities and topics we don't cover (earlier details stay untouched)
+    #decline other cities and topics we don't cover
     if request["intent"] == "out_of_scope":
         state["last_behaviour"] = "decline"
         return (DECLINE.format(reason="That request is outside what I cover."), state, [])
@@ -223,13 +211,13 @@ def _respond(message, state, today):
     return answer(message, intent, merged, state)
 
 
-#  answering from the task results 
+#answering from the task results 
 
 INCIDENT_SOURCE = "Reported incidents: Seattle Police Department crime data (data.seattle.gov), 2022-2024"
 OSM_SOURCE = "Places: © OpenStreetMap contributors (ODbL), via the Overpass API"
 TEMP_SOURCE = "Temperatures: city_temperature.csv (Homework 2 and 4), 2020-2024"
 STUB_SOURCE = "STUB DATA: placeholder numbers until the real task code is in"
-MAX_ROWS_SENT = 15            # keep the prompt small
+MAX_ROWS_SENT = 15            
 
 ANSWER_SYSTEM = """You are SafeStay, a trip-planning assistant for Seattle. Answer the traveller's request in under 150 words, using ONLY the data provided.
 Rules:
@@ -243,7 +231,6 @@ Rules:
 
 
 def _task(module, name):
-    """The teammate's real function if it exists yet, otherwise the stub. Returns (function, is_stub)."""
     try:
         return getattr(importlib.import_module(f"tasks.{module}"), name), False
     except (ImportError, AttributeError):
@@ -416,7 +403,7 @@ def answer(message, intent, req, state):
 
     notice = "\n".join(f"Note: {w}" for w in warnings)
 
-    # Nothing to summarise: say so plainly instead of asking the LLM to write about an empty table
+    #nothing to summarise: say so plainly instead of asking the LLM to write about an empty table
     if all(df.empty for df in tables.values()):
         state["last_result"] = {"intent": intent, "number_check": "no_results", "used_stub": used_stub,
                                 "warnings": warnings, "tables": {}}
@@ -432,8 +419,8 @@ def answer(message, intent, req, state):
         return ((notice + "\n" if notice else "") + empty, state, sources)
 
     data = _data_text(details, context, tables)
-    # Everything we sent is allowed in the answer: table rows, the request details, the context
-    # and the column names
+    #everything we sent is allowed in the answer: table rows, the request details, the context
+    #and the column names
     sent_rows = [details, context] + [r for df in tables.values()
                                       for r in df.head(MAX_ROWS_SENT).to_dict("records")]
     if "prices" in context:
@@ -448,6 +435,7 @@ def answer(message, intent, req, state):
         user += "\nThe budget is per night: compare it only with nightly prices, never with stay totals."
     if intent == "best_month":
         user += "\nA lower score is better: the month ranked 1 has the lowest score."
+    reply, status, bad = None, "fail", []
     cached_summary_missing = False
     try:
         with stage("llm.answer"):
@@ -467,7 +455,7 @@ def answer(message, intent, req, state):
                 reply, status = draft, "pass_after_retry"
     except CacheMiss:
         cached_summary_missing = True
-    except Exception:                              # LLM unavailable: fall through to the table
+    except Exception:                              
         pass
 
     if reply is None:
@@ -476,7 +464,7 @@ def answer(message, intent, req, state):
                    "I couldn't write a summary where every number matched the data, so here are the results directly:")
         reply = message + "\n\n" + _table_text(tables)
     if notice:
-        reply = f"{notice}\n\n{reply}"             # service problems are always shown, never left to the LLM
+        reply = f"{notice}\n\n{reply}"             
 
     state["last_result"] = {
         "intent": intent,

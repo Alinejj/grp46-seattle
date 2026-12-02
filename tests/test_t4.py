@@ -1,7 +1,3 @@
-"""Tests for tasks/t4_hotels.py.
-
-Hotels and rates are made up and swapped in, so nothing calls Xotelo.
-"""
 from datetime import date, timedelta
 
 import pandas as pd
@@ -11,7 +7,7 @@ from tasks import t4_hotels as t4
 
 CHECK_IN = date.today() + timedelta(days=30)
 
-# a few hotels around downtown, roughly where they really are
+#a few hotels around downtown, roughly where they really are
 HOTELS = pd.DataFrame([
     {"hotel_key": "h1", "hotel": "Inn at the Market", "lat": 47.6098, "lon": -122.3415, "neighbourhood": "DOWNTOWN COMMERCIAL"},
     {"hotel_key": "h2", "hotel": "The Paramount Hotel", "lat": 47.6132, "lon": -122.3335, "neighbourhood": "DOWNTOWN COMMERCIAL"},
@@ -32,7 +28,7 @@ def _fake_rates(key, check_in, nights, live=True, refresh=False, guests=None):
             "source": "cached", "stale": False, "note": None}
 
 
-# swap in the made-up hotels, prices and a fixed top 5
+#swap in the made-up hotels, prices and a fixed top 5
 @pytest.fixture
 def fake(monkeypatch):
     monkeypatch.setattr(t4, "load_hotels", lambda live=True: HOTELS.copy())
@@ -43,7 +39,7 @@ def fake(monkeypatch):
 
 def test_budget_filter_and_order(fake):
     found, meta = t4.search(CHECK_IN, 3, 2, 150, live=False)
-    assert list(found["hotel_key"]) == ["h3", "h2", "h5", "h4"]     # 248 is over budget, cheapest first
+    assert list(found["hotel_key"]) == ["h3", "h2", "h5", "h4"]     
     assert found["in_budget"].all()
     assert meta["n_hotels"] == 5 and meta["n_in_budget"] == 4
     assert meta["source"] == "cached"
@@ -68,7 +64,7 @@ def test_nearby_cheapest_first_within_km(fake):
     t4.search(CHECK_IN, 3, 2, 1000, live=False)
     near = t4.nearby("h1", km=2)
     assert "h1" not in set(near["hotel_key"])
-    assert "h5" not in set(near["hotel_key"])          # university is ~6 km away
+    assert "h5" not in set(near["hotel_key"])          
     assert list(near["cheapest_price"]) == sorted(near["cheapest_price"])
     assert list(near["hotel_key"]) == ["h3", "h2", "h4"]
     assert all(round(d, 2) == d for d in near["distance_km"])
@@ -80,9 +76,9 @@ def test_nearby_before_search_is_a_clear_error(fake):
 
 
 @pytest.mark.parametrize("typed, expected", [
-    ("inn at the market", "Inn at the Market"),     # exact, any case
-    ("Paramount", "The Paramount Hotel"),           # substring
-    ("Mediteranean Inn", "Mediterranean Inn"),      # typo
+    ("inn at the market", "Inn at the Market"),     
+    ("Paramount", "The Paramount Hotel"),           
+    ("Mediteranean Inn", "Mediterranean Inn"),      
 ])
 def test_name_matching(typed, expected):
     assert t4._match_hotel(typed, HOTELS)["hotel"] == expected
@@ -92,7 +88,7 @@ def test_no_match_lists_close_names():
     with pytest.raises(ValueError) as err:
         t4._match_hotel("Space Needle Lodge", HOTELS)
     assert "Closest:" in str(err.value)
-    assert str(err.value).count(",") >= 4               # 5 names
+    assert str(err.value).count(",") >= 4               
 
 
 def test_nearby_by_name(fake):

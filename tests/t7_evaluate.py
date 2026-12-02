@@ -1,9 +1,3 @@
-"""Task 7: run every test request through the assistant and score it against the hand labels.
-
-Run from the repo root:
-    python -m tests.t7_evaluate           (reuses cached LLM replies)
-    python -m tests.t7_evaluate --fresh   (forces new API calls, for real timing and call counts)
-"""
 import csv
 import json
 import sys

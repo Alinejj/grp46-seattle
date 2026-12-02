@@ -1,0 +1,51 @@
+{
+  "retrieved_at": "2026-12-02T21:22:33.228392+00:00",
+  "url": "https://data.xotelo.com/api/rates",
+  "params": {
+    "adults": 2,
+    "chk_in": "2027-09-15",
+    "chk_out": "2027-09-18",
+    "hotel_key": "g60878-d100565"
+  },
+  "data": {
+    "error": null,
+    "result": {
+      "chk_in": "2027-09-15",
+      "chk_out": "2027-09-18",
+      "currency": "USD",
+      "rates": [
+        {
+          "code": "Accor",
+          "name": "MGallery",
+          "rate": 315,
+          "tax": null
+        },
+        {
+          "code": "BookingCom",
+          "name": "Booking.com",
+          "rate": 315,
+          "tax": null
+        },
+        {
+          "code": "Agoda",
+          "name": "Agoda.com",
+          "rate": 315,
+          "tax": null
+        },
+        {
+          "code": "CtripTA",
+          "name": "Trip.com",
+          "rate": 322,
+          "tax": null
+        },
+        {
+          "code": "Vio",
+          "name": "Vio.com",
+          "rate": 314,
+          "tax": null
+        }
+      ]
+    },
+    "timestamp": 1796246549592
+  }
+}

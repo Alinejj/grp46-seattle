@@ -1,8 +1,3 @@
-"""Check the SPD incident neighbourhood names line up with the MCPP polygon names.
-
-If they don't, Task 4 and Task 8 can't join a hotel's area to its incident counts.
-Writes outputs/name_comparison.txt. Run: python -m scripts.compare_names
-"""
 import difflib
 import os
 import re
@@ -10,7 +5,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))    # so plain `python scripts/compare_names.py` finds common/
+sys.path.insert(0, str(ROOT))    
 
 from dotenv import load_dotenv
 
@@ -19,16 +14,16 @@ from common import cache, geo
 PARQUET = ROOT / "outputs" / "neighbourhood_month.parquet"
 OUT_FILE = ROOT / "outputs" / "name_comparison.txt"
 SOCRATA_URL = "https://data.seattle.gov/resource/tazs-3rd5.json"
-JUNK = {"-", "UNKNOWN", "OOJ", "FK ERROR"}     # from the readme data notes
-NEAR_CUTOFF = 0.75                              # difflib ratio, lower just pairs random names
+JUNK = {"-", "UNKNOWN", "OOJ", "FK ERROR"}     
+NEAR_CUTOFF = 0.75                              
 
 
-# upper case, trim, and treat runs of spaces and hyphens as one space
+#upper case, trim, and treat runs of spaces and hyphens as one space
 def _norm(name):
     return re.sub(r"[\s\-]+", " ", str(name).upper().strip()).strip()
 
 
-# member 1's parquet if it's there, otherwise ask socrata for the distinct values
+#member 1's parquet if it's there, otherwise ask socrata for the distinct values
 def _incident_names():
     if PARQUET.exists():
         import pandas as pd
@@ -60,7 +55,7 @@ def compare():
     left_inc = sorted(k for k in inc_by_norm if k not in mcpp_by_norm)
     left_mcpp = sorted(k for k in mcpp_by_norm if k not in inc_by_norm)
 
-    # pair up leftovers by similarity, each mcpp name used once
+    #pair up leftovers by similarity, each mcpp name used once
     near, taken = [], set()
     for k in left_inc:
         options = [m for m in left_mcpp if m not in taken]
@@ -73,7 +68,7 @@ def compare():
     only_inc = [inc_by_norm[k] for k in left_inc if k not in near_inc]
     only_mcpp = [mcpp_by_norm[k] for k in left_mcpp if k not in taken]
 
-    # same after normalising but spelled differently, still needs a map entry
+    #same after normalising but spelled differently, still needs a map entry
     spelled_diff = [(inc_by_norm[k], mcpp_by_norm[k]) for k in exact if inc_by_norm[k] != mcpp_by_norm[k]]
 
     lines = [

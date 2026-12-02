@@ -1,0 +1,39 @@
+{
+  "retrieved_at": "2026-12-02T20:56:44.573097+00:00",
+  "url": "https://data.xotelo.com/api/rates",
+  "params": {
+    "adults": 3,
+    "chk_in": "2027-01-05",
+    "chk_out": "2027-01-09",
+    "hotel_key": "g60878-d123022"
+  },
+  "data": {
+    "error": null,
+    "result": {
+      "chk_in": "2027-01-05",
+      "chk_out": "2027-01-09",
+      "currency": "USD",
+      "rates": [
+        {
+          "code": "BookingCom",
+          "name": "Booking.com",
+          "rate": 154,
+          "tax": null
+        },
+        {
+          "code": "Vio",
+          "name": "Vio.com",
+          "rate": 154,
+          "tax": null
+        },
+        {
+          "code": "Agoda",
+          "name": "Agoda.com",
+          "rate": 154,
+          "tax": null
+        }
+      ]
+    },
+    "timestamp": 1796245001021
+  }
+}

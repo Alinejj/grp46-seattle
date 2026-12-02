@@ -1,10 +1,3 @@
-"""Task 3: what LLMs claim about crime levels in Seattle, checked against the real data.
-
-Part A (now): ask both models with no data attached, validate the JSON.
-Part B (after Task 1 is ready): ask again with the monthly averages, compute metrics.
-
-Run from the repo root:  python -m tasks.t3_llm_vs_data
-"""
 import json
 import numbers
 import os
@@ -28,7 +21,7 @@ OUTPUTS.mkdir(exist_ok=True)
 SOCRATA_CACHE.mkdir(parents=True, exist_ok=True)
 
 INCIDENTS_URL = "https://data.seattle.gov/resource/tazs-3rd5.json"
-NOT_NEIGHBOURHOODS = {"", "-", "UNKNOWN", "OOJ", "FK ERROR"}   # placeholder values in the data
+NOT_NEIGHBOURHOODS = {"", "-", "UNKNOWN", "OOJ", "FK ERROR"}   
 MODELS = ["groq", "gemini"]
 ANSWERS_FILE = OUTPUTS / "t3_llm_answers.json"
 
@@ -37,7 +30,7 @@ def now():
     return datetime.now(timezone.utc).isoformat()
 
 
-#  neighbourhood list 
+# neighbourhood list 
 
 def get_neighbourhoods():
     """Every real neighbourhood with incidents in 2022-2024 (one Socrata query, cached)."""
@@ -96,7 +89,7 @@ def prompt_no_data(names):
 #validation 
 
 def validate(answer, names):
-    """Sort each entry into valid / invalid, and list skipped and invented names."""
+    """sort each entry into valid / invalid, and list skipped and invented names"""
     expected = {n.upper(): n for n in names}
     valid, invalid, invented, seen = [], [], [], set()
 
@@ -129,7 +122,7 @@ def validate(answer, names):
     return {"valid": valid, "skipped": skipped, "invented": invented, "invalid": invalid}
 
 
-# running and saving
+#running and saving
 
 def ask_models(user_prompt, names):
     results = {}
@@ -149,7 +142,7 @@ def ask_models(user_prompt, names):
 
 
 def save(section, results):
-    """Merge one section ("no_data" or "with_data") into t3_llm_answers.json."""
+    """Merge one section ("no_data" or "with_data") into t3_llm_answers.json"""
     data = json.loads(ANSWERS_FILE.read_text(encoding="utf-8")) if ANSWERS_FILE.exists() else {}
     data[section] = results
     ANSWERS_FILE.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
@@ -169,11 +162,6 @@ T1_TABLE = OUTPUTS / "neighbourhood_month.parquet"     #  Task 1 output
 
 
 def load_real_averages(use_standin=False):
-    """Real average monthly incidents per neighbourhood.
-
-    Divides by 36 months, not by the number of rows, so a month with zero
-    incidents (and therefore no row) still counts.
-    """
     if use_standin:
         cached = json.loads((SOCRATA_CACHE / "t3_neighbourhood_list.json").read_text(encoding="utf-8"))
         df = pd.DataFrame([
@@ -202,7 +190,7 @@ def prompt_with_data(real):
 
 
 def spearman(a, b):
-    """Spearman rank correlation, written out: Pearson correlation of the ranks (ties averaged)."""
+    """spearman rank correlation, written out: Pearson correlation of the ranks (ties averaged)"""
     ra = pd.Series(list(a)).rank(method="average")
     rb = pd.Series(list(b)).rank(method="average")
     ra, rb = ra - ra.mean(), rb - rb.mean()

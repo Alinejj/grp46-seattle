@@ -1,5 +1,3 @@
-"""rank seattle attractions and neighbourhoods using incidents and hotel data"""
-
 import json
 from argparse import ArgumentParser
 from calendar import month_name
@@ -16,7 +14,7 @@ from tasks import t4_hotels
 from tasks.t2_outlook import DATA as INCIDENTS_PARQUET
 
 OVERPASS_URL = "https://overpass-api.de/api/interpreter"
-SEATTLE_BBOX = "47.49,-122.45,47.74,-122.23"  # south, west, north, east
+SEATTLE_BBOX = "47.49,-122.45,47.74,-122.23" 
 TOURISM_TYPES = ("museum", "gallery", "viewpoint", "zoo", "aquarium", "theme_park", "attraction")
 MIN_ATTRACTIONS = 30
 INCIDENT_YEARS = (2022, 2023, 2024)
@@ -63,7 +61,7 @@ def _parse_attraction(element):
             return None
         category = "park"
 
-    point = element if osm_type == "node" else element.get("center")  # ways and relations use a centre
+    point = element if osm_type == "node" else element.get("center")  
     if not isinstance(point, dict):
         return None
     lat, lon = point.get("lat"), point.get("lon")
@@ -101,7 +99,7 @@ def _process_attractions(response):
         row = _parse_attraction(element)
         if row is None:
             continue
-        osm_key = (row["osm_type"], row["osm_id"])  # osm ids are scoped by type
+        osm_key = (row["osm_type"], row["osm_id"])  
         if osm_key in seen_ids:
             continue
         seen_ids.add(osm_key)
@@ -111,7 +109,7 @@ def _process_attractions(response):
             outside += 1
             continue
 
-        # merge nearby copies of a place mapped as a point and an area
+        #merge nearby copies of a place mapped as a point and an area
         name_key = " ".join(row["name"].casefold().split())
         same_name = by_name.setdefault(name_key, [])
         duplicate = next((other for other in same_name
@@ -150,7 +148,7 @@ def load_incident_averages(month):
     if set(selected["year"]) != set(INCIDENT_YEARS) or selected["total"].isna().any():
         raise RuntimeError("The selected month is missing citywide incident data for 2022–2024.")
 
-    # match task 2 by filling omitted groups with zero after checking citywide coverage
+    #match task 2 by filling omitted groups with zero after checking citywide coverage
     neighbourhoods = sorted(data["neighbourhood"].unique())
     totals = selected.groupby("neighbourhood")["total"].sum().reindex(neighbourhoods, fill_value=0)
     return totals.div(len(INCIDENT_YEARS)).rename("avg_incidents").reset_index()
@@ -183,7 +181,7 @@ def load_hotel_context(check_in, nights, guests, live=False):
     mode = current_mode()
     if mode is None:
         priced, meta = t4_hotels.search(check_in, nights, guests, max_price=None, live=live)
-        # serpapi returns its own properties with different hotel keys
+        #serpapi returns its own properties with different hotel keys
         catalogue = priced if meta["source"] == "serpapi" else t4_hotels.load_hotels(live=False)
     else:
         priced, meta, catalogue = t4_hotels.search_for_chat(check_in, nights, guests, max_price=None, mode=mode)
@@ -212,7 +210,7 @@ def add_nearby_hotels(attractions, hotels):
     }
     rows = []
     for place in attractions.itertuples(index=False):
-        # check the radius before rounding any distances
+        #check the radius before rounding any distances
         within_radius = [geo.haversine_km(place.lat, place.lon, lat, lon) <= HOTEL_RADIUS_KM
                          for lat, lon in coordinates]
         nearby = hotels.loc[within_radius]
@@ -255,7 +253,7 @@ def _cached_reference_stay(month, hotel_keys, today):
         if nights > 0 and guests > 0 and has_usd_rates:
             stays.setdefault((check_in, nights, guests), set()).add(key)
 
-    # use the stay with the widest coverage even if some hotels have no cached rate
+    #use the stay with the widest coverage even if some hotels have no cached rate
     stay = min(stays, key=lambda candidate: (-len(stays[candidate]), candidate), default=None)
     return stay, stays.get(stay, set())
 
@@ -271,7 +269,7 @@ def _reference_hotel_context(month):
     check_in, nights, guests = stay
     rows = []
     for key in sorted(keys):
-        # only look up hotel and date combinations found in the rate cache
+        #only look up hotel and date combinations found in the rate cache
         rate = t4_hotels.get_rates(key, check_in, nights, live=False, guests=guests)
         if not rate["rates"] or rate["source"] != "cached":
             continue
@@ -335,7 +333,7 @@ def rank_neighbourhoods(attractions, incident_averages, hotels, budget):
     if not hotels.empty:
         rows[["hotel_count", "priced_hotels"]] = rows[["hotel_count", "priced_hotels"]].fillna(0).astype(int)
 
-    # zero means no qualifying rates among known quotes or no hotels in the catalogue
+    #zero means no qualifying rates among known quotes or no hotels in the catalogue
     can_count = (rows["priced_hotels"] > 0) | (rows["hotel_count"] == 0)
     rows["hotels_in_budget"] = rows["hotels_in_budget"].fillna(0).where(can_count).astype("Int64")
     rows["score"] = (
@@ -436,7 +434,7 @@ def export_places(month, budget):
 
     attraction_table = attractions.reindex(columns=ATTRACTION_SUMMARY_COLUMNS)
     neighbourhood_table = neighbourhoods.reindex(columns=NEIGHBOURHOOD_SUMMARY_COLUMNS)
-    # fill missing cells for markdown without changing the exported data
+    #fill missing cells for markdown without changing the exported data
     attraction_table = attraction_table.astype(object).where(attraction_table.notna(), "")
     neighbourhood_table = neighbourhood_table.astype(object).where(neighbourhood_table.notna(), "")
     markdown = (f"# Seattle places and neighbourhoods for {month_label}\n\n{summary}\n\n"

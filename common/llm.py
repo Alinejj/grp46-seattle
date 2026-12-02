@@ -1,9 +1,3 @@
-"""LLM client for SafeStay.
-
-One HTTPS request per call, temperature 0, every response cached to disk.
-Main model: openai/gpt-oss-120b on Groq. Second model (Task 3): Gemini Flash.
-Backup if Groq fails: OpenRouter.
-"""
 import hashlib
 import json
 import os
@@ -41,11 +35,10 @@ PROVIDERS = {
 }
 
 MIN_GAP_SECONDS = 1.0
-_last_call_time = {}          # provider -> time of last real API call
-fallback_events = []          # records every time Groq failed and we used OpenRouter
-
-stats = {"api_calls": 0, "cache_hits": 0}   # Task 7 reads and resets these per request
-READ_CACHE = True                           # Task 7 --fresh sets this False to force real calls
+_last_call_time = {}          
+fallback_events = []          
+stats = {"api_calls": 0, "cache_hits": 0}   
+READ_CACHE = True                           
 
 
 def _get_key(provider):
@@ -56,7 +49,7 @@ def _get_key(provider):
 
 
 def _throttle(provider):
-    """Wait so calls to the same provider are at least 1 second apart."""
+    #wait so calls to the same provider are at least 1 second apart
     last = _last_call_time.get(provider)
     if last is not None:
         wait = MIN_GAP_SECONDS - (time.time() - last)
@@ -66,14 +59,21 @@ def _throttle(provider):
 
 
 def _cache_path(provider, model, system, user):
-    """Same provider + model + messages -> same file name."""
+    #same provider + model + messages -> same file name
     key = json.dumps([provider, model, system, user, 0], ensure_ascii=False)
     digest = hashlib.sha256(key.encode("utf-8")).hexdigest()[:24]
     return CACHE_DIR / f"{provider}_{digest}.json"
 
 
+def _retry_after(resp, default=5.0):
+    #how long the provider asks us to wait after a 429, in seconds
+    try:
+        return float(resp.headers.get("retry-after", default))
+    except ValueError:
+        return default
+
+
 def _call_openai_style(provider, system, user):
-    """Groq and OpenRouter share the same request format."""
     cfg = PROVIDERS[provider]
     body = {
         "model": cfg["model"],
@@ -85,13 +85,15 @@ def _call_openai_style(provider, system, user):
     }
     body.update(cfg.get("extra", {}))
     headers = {"Authorization": f"Bearer {_get_key(provider)}"}
-    resp = requests.post(cfg["url"], headers=headers, json=body, timeout=90)
-    if resp.status_code == 429:          # rate limited: wait once and retry
-        time.sleep(5)
-        resp = requests.post(cfg["url"], headers=headers, json=body, timeout=90)
+    timeout = 30 if provider == "groq" else 20
+    resp = requests.post(cfg["url"], headers=headers, json=body, timeout=timeout)
+    if resp.status_code == 429 and provider == "groq":
+        wait = _retry_after(resp)
+        if wait <= 10:                    
+            time.sleep(wait)
+            resp = requests.post(cfg["url"], headers=headers, json=body, timeout=timeout)
     resp.raise_for_status()
     return resp.json()["choices"][0]["message"]["content"]
-
 
 def _call_gemini(system, user):
     from google import genai
@@ -110,7 +112,7 @@ def _call_gemini(system, user):
 
 
 def chat(system, user, provider="groq", use_cache=True):
-    """Send one system + user message and return the reply text."""
+    #send one system + user message and return the reply text
     model = PROVIDERS[provider]["model"]
     path = _cache_path(provider, model, system, user)
 
@@ -157,7 +159,7 @@ def chat(system, user, provider="groq", use_cache=True):
 
 
 def _parse_json(text):
-    """Pull a JSON object out of a reply, even if wrapped in ```json fences."""
+    #pull a JSON object out of a reply, even if wrapped in json fences
     cleaned = text.strip()
     if cleaned.startswith("```"):
         cleaned = cleaned.strip("`")
@@ -170,7 +172,7 @@ def _parse_json(text):
 
 
 def chat_json(system, user, required_keys, provider="groq", retries=1):
-    """Ask for JSON, check it parses and has the required keys, retry once with the error."""
+    #ask for JSON, check it parses and has the required keys, retry once with the error
     prompt = user
     for attempt in range(retries + 1):
         text = chat(system, prompt, provider=provider)

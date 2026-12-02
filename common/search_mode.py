@@ -1,5 +1,3 @@
-"""carry the selected hotel search mode through one chat turn"""
-
 from contextlib import contextmanager
 from contextvars import ContextVar
 
@@ -13,7 +11,7 @@ _progress = ContextVar("hotel_search_progress", default=None)
 
 
 class CacheMiss(RuntimeError):
-    """a required cached response is unavailable"""
+    """A required cached response is unavailable"""
 
 
 def current_mode():

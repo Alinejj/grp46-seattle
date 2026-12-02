@@ -1,17 +1,10 @@
-"""Placeholder task functions with FAKE data, in the shapes the assistant expects.
-
-The assistant uses a teammate's real function as soon as it exists in tasks/t2_outlook.py,
-tasks/t4_hotels.py, tasks/t6_best_months.py or tasks/t8_places.py, and falls back to these
-until then. Every source line from a stub says STUB, so fake numbers can't be mistaken for real ones.
-Delete this file once all four real functions are in.
-"""
 from datetime import datetime, timedelta, timezone
 
 import pandas as pd
 
 
 def outlook(month):
-    """Task 2 shape: 15 rows, 5 per list."""
+    #Task 2 shape: 15 rows, 5 per list
     rows = []
     for lst, names, base in [
         ("most", ["DOWNTOWN COMMERCIAL", "CAPITOL HILL", "NORTHGATE", "QUEEN ANNE", "SLU/CASCADE"], 420),
@@ -29,7 +22,7 @@ def outlook(month):
 
 
 def search(check_in, nights, guests, max_price, live=True):
-    """Task 4 shape: (hotels table, meta)."""
+    #Task 4 shape: (hotels table, meta)
     hotels = [
         ("Hotel A", "BELLTOWN", 189.0, 175.0, False), ("Hotel B", "QUEEN ANNE", 149.0, 155.0, True),
         ("Hotel C", "FREMONT", 132.0, 128.0, False), ("Hotel D", "DOWNTOWN COMMERCIAL", 210.0, 199.0, True),
@@ -51,7 +44,7 @@ def search(check_in, nights, guests, max_price, live=True):
 
 
 def nearby_by_name(hotel_name, check_in, nights, guests, km=2):
-    """Task 4 nearby shape: (hotels within km, meta)."""
+    #Task 4 nearby shape: (hotels within km, meta)
     rows = [
         {"hotel": "Hotel C", "distance_km": 0.8, "cheapest_price": 128.0, "neighbourhood": "FREMONT"},
         {"hotel": "Hotel E", "distance_km": 1.6, "cheapest_price": 118.0, "neighbourhood": "UNIVERSITY"},
@@ -62,7 +55,7 @@ def nearby_by_name(hotel_name, check_in, nights, guests, km=2):
 
 
 def best_months():
-    """Task 6 shape: 12 rows."""
+    #Task 6 shape: 12 rows
     temps = [42.1, 44.3, 47.8, 51.9, 57.6, 62.4, 67.9, 68.3, 63.1, 54.2, 46.5, 41.8]
     incidents = [3010, 2790, 3105, 3050, 3200, 3150, 3320, 3290, 3120, 3080, 2950, 2900]
     rows = []
@@ -75,7 +68,7 @@ def best_months():
 
 
 def places(month, budget=None):
-    """Task 8 shape: (top 10 attractions, top 5 neighbourhoods)."""
+    #task 8 shape: (top 10 attractions, top 5 neighbourhoods)
     attractions = pd.DataFrame([
         {"name": f"Attraction {i}", "neighbourhood": hood, "has_wikipedia": i % 2 == 1,
          "area_avg_incidents": inc, "hotels_within_1km": h, "cheapest_nearby_price": p}

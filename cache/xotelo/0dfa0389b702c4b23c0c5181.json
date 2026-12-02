@@ -1,0 +1,45 @@
+{
+  "retrieved_at": "2026-12-02T21:17:20.914213+00:00",
+  "url": "https://data.xotelo.com/api/rates",
+  "params": {
+    "adults": 2,
+    "chk_in": "2027-08-15",
+    "chk_out": "2027-08-18",
+    "hotel_key": "g60878-d15308718"
+  },
+  "data": {
+    "error": null,
+    "result": {
+      "chk_in": "2027-08-15",
+      "chk_out": "2027-08-18",
+      "currency": "USD",
+      "rates": [
+        {
+          "code": "BookingCom",
+          "name": "Booking.com",
+          "rate": 348,
+          "tax": null
+        },
+        {
+          "code": "HiltonImages",
+          "name": "Tapestry",
+          "rate": 348,
+          "tax": null
+        },
+        {
+          "code": "Agoda",
+          "name": "Agoda.com",
+          "rate": 348,
+          "tax": null
+        },
+        {
+          "code": "CtripTA",
+          "name": "Trip.com",
+          "rate": 364,
+          "tax": null
+        }
+      ]
+    },
+    "timestamp": 1796246237343
+  }
+}

@@ -1,7 +1,3 @@
-"""Tests for common/cache.py.
-
-requests.get is swapped for a fake, so none of this goes online.
-"""
 import pytest
 import requests
 
@@ -23,7 +19,7 @@ class FakeResponse:
             raise requests.HTTPError(f"{self.status_code} for url {URL}?key=SECRET", response=self)
 
 
-# fresh temp cache folder each test, plus fake responses and no real sleeping
+#fresh temp cache folder each test, plus fake responses and no real sleeping
 @pytest.fixture
 def fake(monkeypatch, tmp_path):
     monkeypatch.setattr(cache, "CACHE_DIR", tmp_path)
@@ -120,7 +116,7 @@ def test_token_param_never_on_disk(fake):
         assert "SECRET" not in f.name
         if f.is_file():
             assert "SECRET" not in f.read_text(encoding="utf-8")
-    assert fake["calls"][0]["params"]["api_key"] == "SECRET123"   # the api still gets it, we just don't save it
+    assert fake["calls"][0]["params"]["api_key"] == "SECRET123"   
 
 
 def test_normal_key_params_still_count(fake):

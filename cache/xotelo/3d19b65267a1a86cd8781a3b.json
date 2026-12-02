@@ -1,0 +1,33 @@
+{
+  "retrieved_at": "2026-12-02T21:31:32.641003+00:00",
+  "url": "https://data.xotelo.com/api/rates",
+  "params": {
+    "adults": 2,
+    "chk_in": "2027-10-15",
+    "chk_out": "2027-10-18",
+    "hotel_key": "g60878-d23934771"
+  },
+  "data": {
+    "error": null,
+    "result": {
+      "chk_in": "2027-10-15",
+      "chk_out": "2027-10-18",
+      "currency": "USD",
+      "rates": [
+        {
+          "code": "BookingCom",
+          "name": "Booking.com",
+          "rate": 363,
+          "tax": null
+        },
+        {
+          "code": "Agoda",
+          "name": "Agoda.com",
+          "rate": 185,
+          "tax": null
+        }
+      ]
+    },
+    "timestamp": 1796247088924
+  }
+}

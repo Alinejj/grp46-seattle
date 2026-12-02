@@ -1,9 +1,3 @@
-"""Task 6: which months are best to visit Seattle, by temperature and reported incidents.
-
-Temperature from data/city_temperature.csv (2020-2024), incidents from member 1's
-outputs/neighbourhood_month.parquet (2022-2024). Both are min-max scaled and weighted.
-Used by the assistant (Task 5) for "when should I go" questions.
-"""
 import calendar
 from pathlib import Path
 
@@ -17,23 +11,23 @@ OUT_CSV = ROOT / "outputs" / "t6_best_months.csv"
 COMFORT_F = 70
 TEMP_YEARS = (2020, 2024)
 INCIDENT_YEARS = (2022, 2024)
-# weather is what a visitor actually feels day to day, citywide incidents barely move month to month
+#weather is what a visitor actually feels day to day, citywide incidents barely move month to month
 TEMP_WEIGHT = 0.6
 INCIDENT_WEIGHT = 0.4
 
 
-# seattle's average temperature per month over 2020-2024
+#seattle's average temperature per month over 2020-2024
 def _monthly_temps():
     df = pd.read_csv(TEMP_CSV, low_memory=False)
     df = df[(df["City"] == "Seattle") & df["Year"].between(*TEMP_YEARS)]
-    missing = (df["AvgTemperature"] == -99).sum()     # -99 is the dataset's "no reading"
+    missing = (df["AvgTemperature"] == -99).sum()     
     print(f"[t6] dropped {missing} days with AvgTemperature -99")
     df = df[df["AvgTemperature"] != -99]
     temps = df.groupby("Month")["AvgTemperature"].mean().rename("avg_temp_f")
     return temps.rename_axis("month").reset_index()
 
 
-# citywide reported incidents per month, averaged over 2022-2024
+#citywide reported incidents per month, averaged over 2022-2024
 def _monthly_incidents():
     if not INCIDENTS_PARQUET.exists():
         print("[t6] " + "!" * 60)
@@ -44,7 +38,7 @@ def _monthly_incidents():
 
     df = pd.read_parquet(INCIDENTS_PARQUET)
     df = df[df["year"].between(*INCIDENT_YEARS)]
-    # sum the neighbourhoods first so each year-month is one citywide total
+    #sum the neighbourhoods first so each year-month is one citywide total
     per_month = df.groupby(["year", "month"])["total"].sum().reset_index()
     avg = per_month.groupby("month")["total"].mean().rename("avg_incidents")
     return avg.reset_index(), False
@@ -52,10 +46,10 @@ def _monthly_incidents():
 
 def _minmax(s):
     spread = s.max() - s.min()
-    return (s - s.min()) / spread if spread else s * 0.0    # all equal -> everyone's best
+    return (s - s.min()) / spread if spread else s * 0.0    
 
 
-# score and rank the 12 months, lower score is better
+#score and rank the 12 months, lower score is better
 def _score(df, temp_weight):
     df = df.copy()
     df["score"] = (temp_weight * df["temp_norm"] + (1 - temp_weight) * df["incident_norm"]).round(4)
@@ -63,7 +57,7 @@ def _score(df, temp_weight):
     return df.sort_values(["rank", "month"]).reset_index(drop=True)
 
 
-# 12 months ranked best to worst for a visit
+#12 months ranked best to worst for a visit
 def best_months(temp_weight=TEMP_WEIGHT):
     temps = _monthly_temps()
     incidents, used_stub = _monthly_incidents()

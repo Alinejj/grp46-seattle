@@ -1,5 +1,3 @@
-"""record durations and counter deltas without including request data"""
-
 import json
 import sys
 from contextlib import contextmanager
