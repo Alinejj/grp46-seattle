@@ -1,0 +1,45 @@
+{
+  "retrieved_at": "2026-12-02T21:55:23.281082+00:00",
+  "url": "https://data.xotelo.com/api/rates",
+  "params": {
+    "adults": 2,
+    "chk_in": "2026-12-12",
+    "chk_out": "2026-12-15",
+    "hotel_key": "g60878-d13142954"
+  },
+  "data": {
+    "error": null,
+    "result": {
+      "chk_in": "2026-12-12",
+      "chk_out": "2026-12-15",
+      "currency": "USD",
+      "rates": [
+        {
+          "code": "BookingCom",
+          "name": "Booking.com",
+          "rate": 354,
+          "tax": null
+        },
+        {
+          "code": "Agoda",
+          "name": "Agoda.com",
+          "rate": 349,
+          "tax": null
+        },
+        {
+          "code": "CtripTA",
+          "name": "Trip.com",
+          "rate": 345,
+          "tax": null
+        },
+        {
+          "code": "HiltonImages",
+          "name": "Embassy",
+          "rate": 349,
+          "tax": null
+        }
+      ]
+    },
+    "timestamp": 1796248519614
+  }
+}

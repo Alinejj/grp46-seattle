@@ -1,0 +1,51 @@
+{
+  "retrieved_at": "2026-12-02T21:55:09.690069+00:00",
+  "url": "https://data.xotelo.com/api/rates",
+  "params": {
+    "adults": 2,
+    "chk_in": "2026-12-12",
+    "chk_out": "2026-12-15",
+    "hotel_key": "g60878-d100542"
+  },
+  "data": {
+    "error": null,
+    "result": {
+      "chk_in": "2026-12-12",
+      "chk_out": "2026-12-15",
+      "currency": "USD",
+      "rates": [
+        {
+          "code": "TravelClickCPC",
+          "name": "Mayflower Park",
+          "rate": 191,
+          "tax": null
+        },
+        {
+          "code": "BookingCom",
+          "name": "Booking.com",
+          "rate": 173,
+          "tax": null
+        },
+        {
+          "code": "CtripTA",
+          "name": "Trip.com",
+          "rate": 163,
+          "tax": null
+        },
+        {
+          "code": "Agoda",
+          "name": "Agoda.com",
+          "rate": 186,
+          "tax": null
+        },
+        {
+          "code": "Vio",
+          "name": "Vio.com",
+          "rate": 183,
+          "tax": null
+        }
+      ]
+    },
+    "timestamp": 1796248505915
+  }
+}
