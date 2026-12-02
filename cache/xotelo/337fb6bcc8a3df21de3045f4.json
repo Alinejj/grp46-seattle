@@ -1,0 +1,27 @@
+{
+  "retrieved_at": "2026-12-02T01:20:30.341329+00:00",
+  "url": "https://data.xotelo.com/api/rates",
+  "params": {
+    "adults": 2,
+    "chk_in": "2026-12-05",
+    "chk_out": "2026-12-08",
+    "hotel_key": "g60878-d15337161"
+  },
+  "data": {
+    "error": null,
+    "result": {
+      "chk_in": "2026-12-05",
+      "chk_out": "2026-12-08",
+      "currency": "USD",
+      "rates": [
+        {
+          "code": "Vio",
+          "name": "Vio.com",
+          "rate": 251,
+          "tax": null
+        }
+      ]
+    },
+    "timestamp": 1796174425366
+  }
+}

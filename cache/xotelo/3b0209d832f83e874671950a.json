@@ -1,0 +1,27 @@
+{
+  "retrieved_at": "2026-12-02T01:26:02.987461+00:00",
+  "url": "https://data.xotelo.com/api/rates",
+  "params": {
+    "adults": 2,
+    "chk_in": "2026-12-05",
+    "chk_out": "2026-12-08",
+    "hotel_key": "g60878-d13149827"
+  },
+  "data": {
+    "error": null,
+    "result": {
+      "chk_in": "2026-12-05",
+      "chk_out": "2026-12-08",
+      "currency": "USD",
+      "rates": [
+        {
+          "code": "BookingCom",
+          "name": "Booking.com",
+          "rate": 63,
+          "tax": null
+        }
+      ]
+    },
+    "timestamp": 1796174760182
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "retrieved_at": "2026-12-02T01:25:49.615164+00:00",
+  "url": "https://data.xotelo.com/api/rates",
+  "params": {
+    "adults": 2,
+    "chk_in": "2026-12-05",
+    "chk_out": "2026-12-08",
+    "hotel_key": "g60878-d12864775"
+  },
+  "data": {
+    "error": null,
+    "result": {
+      "chk_in": "2026-12-05",
+      "chk_out": "2026-12-08",
+      "currency": "USD",
+      "rates": [
+        {
+          "code": "Marriott1",
+          "name": "Moxy Hotels",
+          "rate": 227,
+          "tax": null
+        },
+        {
+          "code": "CtripTA",
+          "name": "Trip.com",
+          "rate": 227,
+          "tax": null
+        }
+      ]
+    },
+    "timestamp": 1796174746965
+  }
+}

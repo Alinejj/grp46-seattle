@@ -1,0 +1,27 @@
+{
+  "retrieved_at": "2026-12-02T01:26:42.714394+00:00",
+  "url": "https://data.xotelo.com/api/rates",
+  "params": {
+    "adults": 2,
+    "chk_in": "2026-12-05",
+    "chk_out": "2026-12-08",
+    "hotel_key": "g60878-d34714095"
+  },
+  "data": {
+    "error": null,
+    "result": {
+      "chk_in": "2026-12-05",
+      "chk_out": "2026-12-08",
+      "currency": "USD",
+      "rates": [
+        {
+          "code": "Agoda",
+          "name": "Agoda.com",
+          "rate": 134,
+          "tax": null
+        }
+      ]
+    },
+    "timestamp": 1796174799625
+  }
+}

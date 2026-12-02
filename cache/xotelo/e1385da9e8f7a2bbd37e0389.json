@@ -1,0 +1,27 @@
+{
+  "retrieved_at": "2026-12-02T01:29:22.788748+00:00",
+  "url": "https://data.xotelo.com/api/rates",
+  "params": {
+    "adults": 3,
+    "chk_in": "2027-01-30",
+    "chk_out": "2027-02-02",
+    "hotel_key": "g60878-d100507"
+  },
+  "data": {
+    "error": null,
+    "result": {
+      "chk_in": "2027-01-30",
+      "chk_out": "2027-02-02",
+      "currency": "USD",
+      "rates": [
+        {
+          "code": "TravelClickCPA",
+          "name": "Official Hotel",
+          "rate": 314,
+          "tax": null
+        }
+      ]
+    },
+    "timestamp": 1796174960075
+  }
+}
