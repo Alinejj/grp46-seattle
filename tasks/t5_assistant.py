@@ -445,7 +445,9 @@ def answer(message, intent, req, state):
         user += "\nWhen quoting a hotel rate, give the stay dates and identify a reference stay when used."
     if intent in ("hotels", "nearby"):
         user += "\nUse each row's rate status and describe price rankings within the quotes checked for this stay."
-    reply, status, bad = None, "fail", []
+        user += "\nThe budget is per night: compare it only with nightly prices, never with stay totals."
+    if intent == "best_month":
+        user += "\nA lower score is better: the month ranked 1 has the lowest score."
     cached_summary_missing = False
     try:
         with stage("llm.answer"):
